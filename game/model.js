@@ -1,0 +1,502 @@
+// Ingredients: n label, f full name, c color, k shape, abv %, s sugar g/100ml, a acid g/100ml, b bitterness 0-3, w pigment weight, u unit for things not measured in ounces
+const I = {
+  gin:{n:'Gin',f:'gin',c:'#d3ebf0',k:'tall',t:'spirit',abv:45},
+  vodka:{n:'Vodka',f:'vodka',c:'#edf0f7',k:'tall',t:'spirit',abv:40},
+  rum:{n:'White rum',f:'white rum',c:'#f5ebc9',k:'tall',t:'spirit',abv:40},
+  agedrum:{n:'Aged rum',f:'aged rum',c:'#b8632b',k:'squat',t:'spirit',abv:42},
+  tequila:{n:'Tequila',f:'tequila',c:'#dfe9b4',k:'squat',t:'spirit',abv:40},
+  mezcal:{n:'Mezcal',f:'mezcal',c:'#c3c9a6',k:'squat',t:'spirit',abv:45},
+  bourbon:{n:'Bourbon',f:'bourbon',c:'#d57f28',k:'squat',t:'spirit',abv:45},
+  rye:{n:'Rye',f:'rye',c:'#bd5820',k:'tall',t:'spirit',abv:48},
+  cognac:{n:'Cognac',f:'cognac',c:'#a34423',k:'round',t:'spirit',abv:40},
+  orange:{n:'Orange liqueur',f:'orange liqueur',c:'#ffb04a',k:'squat',t:'liqueur',abv:40,s:25},
+  maraschino:{n:'Maraschino',f:'maraschino liqueur',c:'#f3d2dc',k:'tall',t:'liqueur',abv:32,s:35},
+  chartreuse:{n:'Green Chartreuse',f:'green Chartreuse',c:'#a9ca38',k:'round',t:'liqueur',abv:55,s:25,b:.5},
+  yellowchar:{n:'Yellow Chartreuse',f:'yellow Chartreuse',c:'#e9d22f',k:'round',t:'liqueur',abv:43,s:31,b:.3},
+  benedictine:{n:'Bénédictine',f:'Bénédictine',c:'#c98a2b',k:'round',t:'liqueur',abv:40,s:24.5,b:.2},
+  heering:{n:'Cherry Heering',f:'Cherry Heering',c:'#7d0f2b',k:'squat',t:'liqueur',abv:24,s:35,w:2},
+  elderflower:{n:'Elderflower',f:'elderflower liqueur',c:'#f0e27c',k:'round',t:'liqueur',abv:20,s:22},
+  coffee:{n:'Coffee liqueur',f:'coffee liqueur',c:'#331a15',k:'squat',t:'liqueur',abv:20,s:36,b:1,w:3},
+  campari:{n:'Campari',f:'Campari',c:'#e5142e',k:'tall',t:'bitter',abv:24,s:24,b:3,w:3},
+  aperol:{n:'Aperol',f:'Aperol',c:'#ff5c22',k:'tall',t:'bitter',abv:11,s:23,b:1.2,w:2},
+  amaro:{n:'Amaro',f:'amaro',c:'#54231c',k:'round',t:'bitter',abv:30,s:20,b:1.8,w:2},
+  sweetverm:{n:'Sweet vermouth',f:'sweet vermouth',c:'#84202e',k:'tall',t:'vermouth',abv:16.5,s:16,a:.6,b:.4,w:1.6},
+  dryverm:{n:'Dry vermouth',f:'dry vermouth',c:'#ebe19a',k:'tall',t:'vermouth',abv:17.5,s:3,a:.6,b:.3},
+  lemon:{n:'Lemon',f:'lemon juice',c:'#ffe044',k:'citrus',t:'juice',s:1.6,a:6},
+  lime:{n:'Lime',f:'lime juice',c:'#bfe063',k:'citrus',t:'juice',s:1.6,a:6},
+  grapefruit:{n:'Grapefruit',f:'grapefruit juice',c:'#ff9088',k:'citrus',t:'juice',s:10.4,a:2.4,b:.4},
+  pineapple:{n:'Pineapple',f:'pineapple juice',c:'#ffce2b',k:'jar',t:'juice',s:13,a:.8},
+  simple:{n:'Simple syrup',f:'simple syrup',c:'#fbf5e8',k:'jar',t:'sweet',s:61.5},
+  honey:{n:'Honey syrup',f:'honey syrup',c:'#f2a51f',k:'jar',t:'sweet',s:61},
+  agave:{n:'Agave syrup',f:'agave syrup',c:'#e3b660',k:'jar',t:'sweet',s:61},
+  grenadine:{n:'Grenadine',f:'grenadine',c:'#d5154f',k:'jar',t:'sweet',s:61,w:2.5},
+  aromatic:{n:'Aromatic bitters',f:'aromatic bitters',c:'#6b2015',k:'dasher',t:'accent',u:['dash','dashes'],b:.25},
+  orangebit:{n:'Orange bitters',f:'orange bitters',c:'#dc731e',k:'dasher',t:'accent',u:['dash','dashes'],b:.15},
+  cherrybit:{n:'Cherry bitters',f:'cherry bitters',c:'#a3152f',k:'dasher',t:'accent',u:['dash','dashes'],b:.15},
+  chocbit:{n:'Chocolate bitters',f:'chocolate bitters',c:'#4a281b',k:'dasher',t:'accent',u:['dash','dashes'],b:.2},
+  absinthe:{n:'Absinthe',f:'absinthe',c:'#c5e58a',k:'mister',t:'accent',u:['spritz','spritzes'],b:.1},
+  mint:{n:'Mint',f:'mint',c:'#35a869',k:'leaf',t:'accent',u:['sprig','sprigs']},
+  basil:{n:'Basil',f:'basil',c:'#4c8f38',k:'leaf',t:'accent',u:['sprig','sprigs']},
+  cucumber:{n:'Cucumber',f:'cucumber',c:'#a3d79d',k:'slice',t:'accent',u:['slice','slices']},
+  ginger:{n:'Fresh ginger',f:'fresh ginger',c:'#e8c67f',k:'slice',t:'accent',u:['slice','slices']}
+};
+
+// How two things get on: 3 a classic match, 2 good, 1 dull, 0 a fight. Unlisted pairs count as 1.3.
+const PAIRS = `
+gin lemon 2 Lemon lifts gin's citrus peel without covering the juniper.
+gin lime 3 Lime sharpens gin and keeps it dry. That is the whole idea of a gimlet.
+gin elderflower 3 Both are floral, so elderflower reads as more gin, not as sugar.
+gin maraschino 3 Maraschino's cherry-pit funk hooks onto juniper. See the Aviation and the Last Word.
+gin chartreuse 3 Two piles of herbs, one sweet and one dry. They stack instead of competing.
+gin campari 3 Gin's dry spice stands up to Campari where a soft spirit would vanish.
+gin dryverm 3 Dry vermouth stretches gin's herbs without adding sweetness.
+gin sweetverm 2 Vermouth gives lean gin some body and spice.
+gin honey 3 Honey rounds off juniper's edges and adds a floral note of its own.
+gin cucumber 3 Cucumber cools the pine in gin and makes it taste cleaner.
+gin basil 3 Basil's peppery green side sits right beside juniper.
+gin mint 2 Mint and juniper are both cooling. Add lime and you have a Southside.
+gin orangebit 3 Many gins are made with orange peel, so orange bitters just turn it up.
+gin grapefruit 2 Grapefruit's pith echoes gin's dryness.
+gin aperol 2 Aperol adds orange and a light bitterness without taking over.
+gin orange 2 Orange liqueur picks up the citrus peel already in gin.
+gin coffee 0 Coffee's roast buries juniper and turns it medicinal.
+gin pineapple 1 Pineapple is loud and gin's herbs get lost under it.
+vodka coffee 3 Vodka stays out of the way and lets the coffee be the drink.
+vodka elderflower 2 Vodka is a blank page, so the elderflower does all the talking.
+vodka cucumber 3 A quiet spirit is the only kind that lets cucumber be heard.
+vodka basil 2 Vodka carries basil cleanly with nothing in the way.
+vodka mint 2 Vodka lets mint stay bright.
+vodka ginger 3 Ginger supplies the bite that vodka lacks.
+vodka orange 2 This is the backbone of a Cosmopolitan.
+vodka lemon 2 Clean and simple, though vodka brings no flavor of its own.
+vodka lime 2 Clean and simple, though vodka brings no flavor of its own.
+vodka grapefruit 2 A Greyhound: the juice does the work.
+vodka sweetverm 1 Vodka gives vermouth nothing to push against.
+rum lime 3 Lime cuts the grassy sweetness of cane. The oldest good idea in rum.
+rum mint 3 Mint and cane are both green and sweet. Hence the mojito.
+rum pineapple 3 Rum already carries fruity esters that taste of pineapple.
+rum honey 2 Honey deepens a light rum. Cuba's canchánchara runs on it.
+rum maraschino 3 Maraschino adds a dry, nutty edge to rum. Hemingway's daiquiri used it.
+rum grapefruit 3 Grapefruit's bitterness keeps rum from going soft.
+rum grenadine 2 Pomegranate and cane make a bright, simple pair.
+rum dryverm 2 Dry vermouth pulls light rum in a crisp direction, as in El Presidente.
+rum orange 2 Orange liqueur rounds rum without hiding it.
+rum lemon 1 It works, but lime has the bite that rum wants.
+agedrum lime 3 Lime wakes up the molasses.
+agedrum pineapple 3 Caramel and pineapple taste of the same cooked sugar.
+agedrum campari 3 Molasses is one of the few things as loud as Campari.
+agedrum coffee 3 Molasses and roasted coffee share the same dark, burnt-sugar notes.
+agedrum aromatic 3 Clove and cinnamon in the bitters land on rum's barrel spice.
+agedrum amaro 2 Amaro dries out rum's caramel.
+agedrum sweetverm 2 Swap rum into a Manhattan and it still holds together.
+agedrum ginger 3 Ginger's heat cuts through molasses.
+agedrum honey 2 Rich on rich. It needs acid to stay awake.
+agedrum orange 3 Orange and aged rum anchor the Mai Tai.
+agedrum elderflower 1 Elderflower is too delicate for molasses.
+tequila lime 3 Lime meets the vegetal side of agave head on.
+tequila orange 3 Orange sweetens agave without dulling it. That is a margarita.
+tequila agave 3 Same plant twice, so the sweetness disappears into the spirit.
+tequila grapefruit 3 Grapefruit's bitter edge is a natural fit for agave's green pepper.
+tequila campari 2 Campari gives tequila a bitter backbone, as in a Rosita.
+tequila aperol 2 Aperol's orange suits agave and stays light.
+tequila cucumber 3 Both are green and fresh, so they blur together well.
+tequila ginger 2 Ginger meets tequila's pepper.
+tequila basil 2 Basil brings out the green side of agave.
+tequila pineapple 3 Ripe pineapple softens agave's bite.
+tequila elderflower 2 Elderflower brings out the floral side of a good blanco.
+tequila lemon 1 It works, but lime matches agave far better.
+tequila chartreuse 2 Chartreuse's herbs push tequila somewhere wilder.
+tequila sweetverm 1 Sweet vermouth tends to flatten blanco tequila. Aged tequila handles it.
+tequila coffee 1 Better with an aged tequila than a blanco.
+mezcal campari 3 Smoke and bitterness each keep the other in check.
+mezcal lime 3 Acid lifts the smoke so it reads as fresh, not ashy.
+mezcal pineapple 3 It tastes like grilled pineapple.
+mezcal aperol 3 Aperol's orange brightens smoke. Naked and Famous is built on it.
+mezcal chartreuse 3 Smoke and alpine herbs are both loud, and they meet as equals.
+mezcal agave 3 Same plant twice, so the sweetness disappears into the spirit.
+mezcal sweetverm 2 Vermouth's dried fruit gives smoke something to sit on.
+mezcal amaro 2 Dark herbs and smoke make a slow, serious drink.
+mezcal grapefruit 3 Bitter pith cleans up after the smoke.
+mezcal ginger 2 Heat and smoke, like a barbecue.
+mezcal honey 2 Honey rounds the smoke off.
+mezcal elderflower 1 The smoke wipes out the flowers.
+mezcal aromatic 2 Baking spice calms the smoke.
+mezcal cucumber 2 Cucumber puts the fire out a little.
+bourbon lemon 3 Lemon cuts straight through vanilla and corn.
+bourbon honey 3 Honey and barrel vanilla are close cousins.
+bourbon mint 3 Mint gives sweet bourbon some air. That is a julep.
+bourbon aromatic 3 Clove and cinnamon pick out bourbon's barrel spice.
+bourbon orangebit 2 Orange brightens the caramel.
+bourbon sweetverm 3 Dried fruit against vanilla: a softer Manhattan.
+bourbon campari 3 Bourbon's sweetness cushions Campari, so the bitterness feels warm.
+bourbon amaro 3 Amaro dries out bourbon's caramel.
+bourbon aperol 3 Light bitter orange against vanilla, as in a Paper Plane.
+bourbon ginger 3 Ginger's heat wakes up the corn sweetness.
+bourbon coffee 2 Vanilla and roast are an easy after-dinner match.
+bourbon orange 2 Orange and vanilla get along, though it can run sweet.
+bourbon lime 1 Lime turns a little harsh against oak. Lemon is the better sour here.
+bourbon cucumber 0 Oak flattens cucumber until it tastes like water.
+bourbon grapefruit 2 Grapefruit and honey turn bourbon into a Brown Derby.
+bourbon elderflower 1 Oak talks over the flowers.
+rye sweetverm 3 Rye's pepper keeps vermouth from going jammy. That is a Manhattan.
+rye aromatic 3 Spice on spice.
+rye amaro 3 Rye is dry enough to carry something dark and bitter.
+rye maraschino 3 A little cherry-pit funk against pepper, as in a Red Hook.
+rye lemon 2 Drier and spikier than bourbon with lemon.
+rye chartreuse 3 Pepper and alpine herbs. Neither one backs down.
+rye campari 3 Rye pushes back hard enough to keep Campari honest.
+rye dryverm 2 Dry on dry. It needs something like Campari or maraschino to fill it out.
+rye grenadine 2 Pomegranate softens rye's edges, as in a Ward Eight.
+rye elderflower 0 Rye's pepper runs the flowers over.
+rye cucumber 0 Rye's pepper and cucumber have nothing to say to each other.
+rye honey 2 Honey smooths out the spice.
+rye lime 1 Lime turns a little harsh against oak. Lemon is the better sour here.
+rye orangebit 2 Orange peel lightens the spice.
+rye coffee 2 Roast suits rye's dry spice.
+cognac orange 3 Grape and orange have been together since the Sidecar.
+cognac lemon 3 Lemon keeps cognac's dried fruit from feeling heavy.
+cognac aromatic 3 Bitters bring out the barrel spice.
+cognac sweetverm 2 Grape on grape: plush and wine-like.
+cognac chartreuse 2 Herbs give soft cognac a spine.
+cognac amaro 2 Amaro adds the grip that cognac lacks.
+cognac coffee 3 Dried fruit and roast. A natural nightcap.
+cognac honey 2 Soft on soft. It needs lemon to stay awake.
+cognac mint 2 Mint was in juleps with cognac before bourbon took over.
+cognac cucumber 0 Cucumber turns watery beside cognac's dried fruit.
+cognac grenadine 2 Red fruit on grape. Add lemon to keep it lively.
+cognac maraschino 2 A small amount adds cherry-pit depth.
+cognac pineapple 2 Pineapple brightens cognac's dried fruit.
+cognac ginger 2 Ginger warms up the dried fruit.
+cognac lime 1 It works, but lemon is gentler on the grape.
+campari sweetverm 3 Vermouth's sugar and spice fill in behind Campari's bitterness.
+campari pineapple 3 Pineapple's sugar tames Campari and the bitterness trims the pineapple.
+campari grapefruit 2 Bitter with bitter. Watch the sugar.
+campari dryverm 2 Lean and bitter. It wants a rich spirit.
+campari coffee 2 Roast and bitter orange are better friends than they sound.
+campari elderflower 1 Campari tramples the flowers.
+campari lime 2 Acid makes Campari taste brighter.
+campari lemon 2 Acid makes Campari taste brighter.
+amaro lemon 2 Lemon lifts the dark herbs.
+amaro aperol 3 One dark, one light. Together they cover the whole bitter range.
+amaro cucumber 0 Amaro erases cucumber completely.
+amaro sweetverm 2 Both bring dark herbs. Go easy or it turns to cough syrup.
+amaro coffee 2 Bitter roots and roast are an after-dinner pair.
+aperol lemon 2 Lemon gives Aperol the edge it needs.
+aperol lime 2 Lime gives Aperol the edge it needs.
+aperol chartreuse 2 Sweet orange against sharp herbs.
+chartreuse lime 3 Lime is what turns Chartreuse from heavy to electric.
+chartreuse maraschino 3 Herbs and cherry pit. Half of a Last Word.
+chartreuse pineapple 3 Pineapple softens the herbs into something tropical.
+chartreuse sweetverm 2 Rich and herbal, as in a Bijou.
+chartreuse lemon 2 Lemon trims the sugar and leaves the herbs.
+chartreuse mint 2 There may well be mint in the bottle already.
+chartreuse coffee 1 Two big flavors with no common ground.
+elderflower lemon 3 Lemon keeps elderflower from tasting like perfume.
+elderflower lime 2 Lime keeps elderflower crisp.
+elderflower cucumber 3 Both are light and green, and neither shouts.
+elderflower dryverm 3 Dry vermouth has a floral side that elderflower draws out.
+elderflower grapefruit 3 Bitter pith gives the flowers an outline.
+elderflower coffee 0 Coffee flattens the flowers.
+elderflower mint 2 A garden in a glass.
+elderflower basil 2 Peppery basil stops the flowers from going sweet.
+coffee lemon 0 Sharp citrus makes coffee taste sour and thin.
+coffee lime 0 Sharp citrus makes coffee taste sour and thin.
+coffee grapefruit 0 Bitter juice and bitter roast pile up with nothing to soften them.
+coffee cucumber 0 The roast wipes cucumber out.
+coffee sweetverm 2 Dried fruit and roast.
+coffee aromatic 2 Baking spice suits roast.
+coffee orangebit 3 Orange peel on espresso. An old trick that works.
+coffee orange 2 Orange and roast, like good chocolate.
+sweetverm lime 0 Sharp lime usually makes sweet vermouth taste thin and metallic.
+sweetverm lemon 1 Citrus tends to thin vermouth out. Stir this kind of drink instead.
+sweetverm aromatic 3 Bitters tighten up vermouth's sweetness.
+sweetverm maraschino 2 Dried fruit and cherry. Keep the maraschino small.
+sweetverm orangebit 2 Orange lifts the dried fruit.
+dryverm orangebit 3 The old martini standard.
+dryverm lemon 1 Vermouth mostly disappears next to lemon juice.
+dryverm maraschino 2 A dash of funk in a dry frame.
+maraschino lime 2 Lime cuts the syrupy side.
+maraschino lemon 2 Lemon cuts the syrupy side.
+maraschino grapefruit 3 Bitter juice and cherry pit, as in Hemingway's daiquiri.
+orange lime 2 Double citrus: peel and juice.
+orange lemon 2 Double citrus: peel and juice.
+honey lemon 3 Everyone's grandmother knew this one.
+honey ginger 3 Honey carries ginger's heat and slows it down.
+honey grapefruit 2 Honey smooths out bitter pith.
+honey lime 2 Honey rounds lime out.
+lemon ginger 3 Ginger adds heat where lemon adds bite.
+lemon basil 3 Basil gives lemon a savory edge.
+lemon mint 2 Fresh and simple.
+lime mint 3 Two kinds of cool.
+lime ginger 3 Ginger makes lime feel hotter and brighter.
+lime cucumber 3 Lime gives cucumber the outline it lacks.
+lemon cucumber 2 Lemon gives cucumber an outline.
+lime pineapple 3 Pineapple is short on acid, and lime supplies it.
+lemon pineapple 2 Pineapple is short on acid, and lemon supplies it.
+lime agave 2 Agave syrup is clean, so lime stays bright.
+lime grenadine 2 Tart fruit on tart fruit.
+lemon grenadine 2 Tart fruit on tart fruit.
+lime grapefruit 2 Lime adds the acid that grapefruit is missing.
+lemon grapefruit 2 Lemon adds the acid that grapefruit is missing.
+pineapple mint 2 Mint keeps pineapple from feeling heavy.
+pineapple coffee 1 Interesting on paper. Usually muddy in the glass.
+gin yellowchar 3 Honeyed herbs over juniper. With orange bitters it is an Alaska.
+gin benedictine 2 Bénédictine's honey and spice give dry gin a warm middle.
+gin heering 2 Cherry and juniper sit under every Singapore Sling.
+gin absinthe 3 Anise sharpens gin's herbs. One spritz is enough.
+gin cherrybit 1 The cherry mostly gets lost behind juniper.
+gin chocbit 0 Cocoa drags gin's bright herbs into the mud.
+vodka yellowchar 2 Vodka leaves the honey and herbs in plain view.
+vodka heering 1 The cherry has nothing to lean on and just tastes sweet.
+vodka chocbit 1 Without some roast or oak beside it, the cocoa tastes dusty.
+rum yellowchar 2 Honeyed herbs turn a light rum sour into something stranger.
+rum absinthe 2 A little anise makes rum and lime taste colder.
+rum benedictine 2 Honey and spice suit cane.
+agedrum yellowchar 2 Honey and herbs settle easily into molasses.
+agedrum benedictine 3 Honey, baking spice and barrel all pull the same way.
+agedrum heering 3 Dark cherry and molasses taste like fruitcake.
+agedrum chocbit 3 Cocoa picks up the burnt-sugar side of the rum.
+agedrum cherrybit 2 Cherry brightens the molasses.
+agedrum absinthe 2 A trace of anise is an old tiki trick with dark rum.
+tequila yellowchar 3 Honey and herbs round agave's pepper without hiding it.
+tequila benedictine 1 The baking spice sits on top of blanco tequila. Mezcal wears it better.
+tequila heering 1 Heavy cherry smothers a blanco.
+tequila chocbit 2 Cacao and agave are old neighbors.
+tequila absinthe 1 Anise and green pepper crowd each other.
+mezcal yellowchar 3 Honey softens smoke. This is the pair inside a Naked and Famous.
+mezcal benedictine 3 Honey and spice settle the smoke down.
+mezcal heering 2 Smoked cherries.
+mezcal chocbit 3 Smoke and cacao, like a good mole.
+mezcal cherrybit 2 A little cherry gives the smoke some fruit.
+mezcal absinthe 1 Smoke and anise both want to be the loudest thing in the glass.
+bourbon benedictine 3 Honey and baking spice are already in the barrel. Bénédictine turns them up.
+bourbon yellowchar 2 Honey ties the herbs to bourbon's vanilla.
+bourbon heering 3 Cherry and vanilla. It is the garnish, promoted.
+bourbon cherrybit 3 All the cherry of the garnish and none of the syrup.
+bourbon chocbit 3 Vanilla, oak and cocoa are practically a dessert.
+bourbon absinthe 1 Anise can bully bourbon's vanilla. Rye takes it better.
+rye benedictine 3 Honeyed spice against pepper. That is a Monte Carlo.
+rye yellowchar 3 Honey and herbs against pepper, as in a Greenpoint.
+rye heering 3 Dark cherry fills in rye's lean middle, as in Remember the Maine.
+rye absinthe 3 Anise lifts rye's pepper. That is a Sazerac.
+rye cherrybit 3 Cherry softens the pepper without adding sugar.
+rye chocbit 3 Cocoa and rye spice taste like dark bread.
+cognac benedictine 3 Honeyed herbs on dried fruit. B&B has been sold by the bottle for decades.
+cognac yellowchar 3 Honey and herbs give cognac a lift without roughening it.
+cognac heering 2 Cherry on grape. Rich, so keep it small.
+cognac absinthe 3 The first Sazeracs were probably poured this way.
+cognac chocbit 2 Cocoa suits the dried fruit.
+cognac cherrybit 2 Cherry brightens the dried fruit.
+yellowchar lemon 3 Lemon trims the honey and leaves the herbs standing.
+yellowchar lime 3 Lime does for yellow Chartreuse what it does for green.
+yellowchar aperol 3 Honeyed herbs and bitter orange. Half of a Naked and Famous.
+yellowchar campari 2 Honey takes the sting out of Campari.
+yellowchar orangebit 3 Orange peel cuts the honey, as in an Alaska.
+yellowchar dryverm 2 Dry vermouth keeps the honey in check.
+yellowchar sweetverm 2 Herbs on herbs. It wants a dry spirit under it.
+yellowchar grapefruit 2 Bitter pith balances the honey.
+yellowchar pineapple 2 Soft and tropical, with herbs at the edges.
+yellowchar coffee 1 The roast covers the honey.
+yellowchar honey 2 It already tastes of honey, so pour less of both.
+benedictine lemon 2 Lemon keeps the honey from sitting heavy.
+benedictine lime 1 Lime's edge jars with the baking spice. Lemon is gentler.
+benedictine sweetverm 3 Dried fruit and honeyed spice, as in a Vieux Carré.
+benedictine dryverm 3 Dry vermouth stretches the herbs and calms the sugar.
+benedictine aromatic 3 Bitters keep the honey honest.
+benedictine absinthe 3 Honey and anise. Together they carry the Chrysanthemum.
+benedictine pineapple 2 Honeyed spice on ripe fruit, as in a Singapore Sling.
+benedictine coffee 2 Spice and roast after dinner.
+heering lemon 2 Lemon cuts the syrupy side of the cherry.
+heering lime 2 Lime cuts the syrupy side of the cherry.
+heering pineapple 2 Cherry and pineapple, as in a Singapore Sling.
+heering sweetverm 3 Dark fruit on dark fruit, with enough herbs to stay grown-up.
+heering absinthe 2 A spritz of anise stops cherry from tasting like candy.
+heering chocbit 3 Black Forest cake.
+heering coffee 2 Cherry and roast. Watch the sugar.
+heering campari 2 Bitter orange gives the cherry some spine.
+heering amaro 2 Dark herbs dry out the cherry.
+heering aromatic 3 Clove and cinnamon make cherry taste baked.
+heering cucumber 0 Cherry and cucumber pull in opposite directions.
+heering elderflower 1 Heavy fruit flattens the flowers.
+cherrybit sweetverm 3 Cherry deepens vermouth's dried fruit.
+cherrybit lemon 2 Tart cherry without the syrup.
+cherrybit lime 2 Tart cherry without the syrup.
+cherrybit maraschino 2 Two sides of the same fruit.
+cherrybit chocbit 3 Black Forest cake, by the dash.
+cherrybit amaro 2 A little fruit in a dark drink.
+chocbit coffee 3 Cocoa makes coffee taste more like coffee.
+chocbit campari 2 Dark chocolate and bitter orange.
+chocbit sweetverm 3 Cocoa slides under vermouth's dried fruit.
+chocbit orange 3 Chocolate orange, and just as easy to like.
+chocbit amaro 2 Bitter on bitter, with some roundness.
+chocbit lime 0 Sharp lime makes cocoa taste chalky.
+chocbit lemon 1 Citrus and cocoa rarely meet in the middle.
+chocbit cucumber 0 Cocoa and cucumber have nothing in common.
+absinthe lime 2 A little anise makes lime feel colder.
+absinthe lemon 3 Lemon opens anise up. A Corpse Reviver No. 2 depends on it.
+absinthe sweetverm 2 Anise wakes up vermouth's darker herbs.
+absinthe dryverm 3 Anise and dry vermouth are old partners.
+absinthe chartreuse 2 Loud herbs with loud herbs. One spritz, no more.
+absinthe pineapple 2 A trace of anise keeps pineapple from cloying.
+absinthe aromatic 2 Anise and clove. A classic base coat for rye.
+absinthe elderflower 1 Anise walks all over the flowers.
+absinthe coffee 1 It can work, but it often tastes like cough drops.
+absinthe cucumber 2 Cucumber cools the anise.
+absinthe mint 2 Two cooling herbs in one breath.
+`.trim().split('\n').reduce((m, l) => { const [a, b, s, ...t] = l.split(' '); m[[a, b].sort().join('+')] = [+s, t.join(' '), a, b]; return m; }, {});
+const pairOf = (a, b) => PAIRS[[a, b].sort().join('+')];
+
+const CLASSICS = [
+  ['Daiquiri',[['rum',2],['lime',.75],['simple',.75]],'A sour starts at 2 spirit, ¾ sour, ¾ sweet. Memorize that and you can improvise all night.'],
+  ['Gimlet',[['gin',2],['lime',.75],['simple',.75]],'Same shape as a daiquiri. Change the spirit and the frame still stands.'],
+  ['Southside',[['gin',2],['lime',.75],['simple',.75],['mint',1]],'Herbs add aroma, not balance. The 2, ¾, ¾ stays put.'],
+  ["Bee's Knees",[['gin',2],['lemon',.75],['honey',.75]],'Swapping the syrup changes the flavor, not the amount.'],
+  ['Whiskey Sour',[['bourbon',2],['lemon',.75],['simple',.75]],'Brown spirit, lemon. Clear spirit, lime. Break it when you have a reason.'],
+  ['Gold Rush',[['bourbon',2],['lemon',.75],['honey',.75]],'One swap from a whiskey sour, and it tastes like a new drink.'],
+  ['Margarita',[['tequila',2],['orange',.75],['lime',.75],['agave',.25]],'A liqueur has under half the sugar of syrup. Alone against ¾ sour, it needs a little help.'],
+  ['Sidecar',[['cognac',2],['orange',.75],['lemon',.75],['simple',.25]],'Same frame as a margarita: liqueur first, then ¼ of syrup to close the gap.'],
+  ['Last Word',[['gin',.75],['chartreuse',.75],['maraschino',.75],['lime',.75]],'Equal parts works when two liqueurs share the job of sweetening one sour.'],
+  ['Naked and Famous',[['mezcal',.75],['yellowchar',.75],['aperol',.75],['lime',.75]],'Take the Last Word frame, swap the spirit and one liqueur, and you have invented something.'],
+  ['Paper Plane',[['bourbon',.75],['aperol',.75],['amaro',.75],['lemon',.75]],'Bitter liqueurs carry sugar too. Two of them can balance ¾ of lemon with no syrup.'],
+  ['Jungle Bird',[['agedrum',1.5],['campari',.75],['pineapple',1.5],['lime',.5],['simple',.25]],'Pineapple brings sugar but almost no acid. It still needs lime, and less syrup than you think.'],
+  ['Hemingway Daiquiri',[['rum',2],['lime',.75],['grapefruit',.5],['maraschino',.5],['simple',.25]],'Grapefruit is a flavor, not a sour. Keep the lime.'],
+  ['Elderflower Gin Sour',[['gin',2],['lemon',.75],['elderflower',.75],['simple',.25]],'Elderflower liqueur has about a third of the sugar in syrup. Count it that way.'],
+  ['Penicillin, unsmoked',[['bourbon',2],['lemon',.75],['honey',.75],['ginger',2]],'Fresh ginger brings heat but no sugar, so the syrup stays where it was.'],
+  ['Old Fashioned',[['bourbon',2],['simple',.25],['aromatic',2]],'With no sour in the glass, ¼ oz of syrup is plenty for 2 oz of spirit.'],
+  ['Rum Old Fashioned',[['agedrum',2],['simple',.25],['aromatic',2]],'Any aged spirit works here: 2 oz, ¼ sweet, 2 dashes.'],
+  ['Manhattan',[['rye',2],['sweetverm',1],['aromatic',2]],'Spirit and vermouth, 2 to 1. The vermouth is the sweetener.'],
+  ['Black Manhattan',[['rye',2],['amaro',1],['aromatic',1]],'Amaro can stand in for vermouth ounce for ounce.'],
+  ['Martini',[['gin',2.5],['dryverm',.5],['orangebit',1]],'The one great drink that is meant to be dry. Vermouth is seasoning here.'],
+  ['Negroni',[['gin',1],['campari',1],['sweetverm',1]],'Equal parts holds because strong, bitter and sweet each get one vote.'],
+  ['Mezcal Negroni',[['mezcal',1],['campari',1],['sweetverm',1]],'If the frame is sturdy, you can swap the spirit and keep the numbers.'],
+  ['Boulevardier',[['bourbon',1.5],['campari',1],['sweetverm',1]],'A richer spirit can take a bigger share.'],
+  ['Red Hook',[['rye',2],['sweetverm',.5],['maraschino',.25]],'Maraschino is loud. A quarter ounce changes the whole drink.'],
+  ['Greenpoint',[['rye',2],['yellowchar',.5],['sweetverm',.5],['aromatic',1]],'Split one modifier into two halves and you get depth for free.'],
+  ['Bijou',[['gin',1.5],['chartreuse',.75],['sweetverm',.75],['orangebit',1]],'Strong liqueurs can share the vermouth slot.'],
+  ['Sazerac',[['rye',2],['simple',.25],['aromatic',3],['absinthe',1]],'An old fashioned with one loud smell added. Absinthe goes on the glass, not in the count.'],
+  ['Monte Carlo',[['rye',2],['benedictine',.5],['aromatic',2]],'A liqueur can replace the syrup in an old fashioned. Double the pour, since it has under half the sugar.'],
+  ['Vieux Carré',[['rye',1],['cognac',1],['sweetverm',1],['benedictine',.25],['aromatic',2]],'Split the spirit in two and the numbers still add up to a Manhattan.'],
+  ['Remember the Maine',[['rye',2],['sweetverm',.75],['heering',.25],['absinthe',1]],'Trade a little of the vermouth for cherry and a Manhattan gets darker, not sweeter.'],
+  ['Alaska',[['gin',2.25],['yellowchar',.5],['orangebit',1]],'A strong, honeyed liqueur can stand where the vermouth goes in a martini.'],
+  ['Black Russian',[['vodka',2],['coffee',.75]],'Coffee liqueur is very sweet. Under an ounce does it.'],
+  ['Revolver',[['bourbon',2],['coffee',.5],['orangebit',2]],'Treat coffee liqueur like flavored syrup: small pour, big effect.']
+].map(([name, p, rule]) => ({ name, p, rule }));
+
+const ROUNDS = [
+  // fix: the amounts are wrong
+  {id:'f1',k:'fix',t:'This daiquiri came back.',n:'Daiquiri',p:[['rum',2],['lime',1],['simple',.25]]},
+  {id:'f2',k:'fix',t:'This Manhattan came back.',n:'Manhattan',p:[['rye',3],['sweetverm',.25],['aromatic',2]]},
+  {id:'f3',k:'fix',t:'This old fashioned came back.',n:'Old Fashioned',p:[['bourbon',2],['simple',.75],['aromatic',2]]},
+  {id:'f4',k:'fix',t:'This margarita came back.',n:'Margarita',p:[['tequila',1.5],['orange',.75],['lime',1.25],['agave',.25]]},
+  {id:'f5',k:'fix',t:'This whiskey sour came back.',n:'Whiskey Sour',p:[['bourbon',1.5],['lemon',.5],['simple',1.25]]},
+  {id:'f6',k:'fix',t:'This Negroni came back.',n:'Negroni',p:[['gin',.75],['campari',2],['sweetverm',.5]]},
+  {id:'f7',k:'fix',t:'This Last Word came back.',n:'Last Word',p:[['gin',.75],['chartreuse',.75],['maraschino',1.75],['lime',.75]]},
+  {id:'f8',k:'fix',t:"This Bee's Knees came back.",n:"Bee's Knees",p:[['gin',3],['lemon',.5],['honey',.25]]},
+  {id:'f9',k:'fix',t:'This gimlet came back.',n:'Gimlet',p:[['gin',1],['lime',1.25],['simple',1.25]]},
+  {id:'f10',k:'fix',t:'This Vieux Carré came back.',n:'Vieux Carré',p:[['rye',.75],['cognac',.75],['sweetverm',1],['benedictine',1.25],['aromatic',2]]},
+  {id:'f11',k:'fix',t:'This Alaska came back.',n:'Alaska',p:[['gin',1.75],['yellowchar',1.5],['orangebit',1]]},
+  {id:'f12',k:'fix',t:'This Naked and Famous came back.',n:'Naked and Famous',p:[['mezcal',.75],['yellowchar',.5],['aperol',.5],['lime',1.25]]},
+  // finish: something is missing
+  {id:'c1',k:'finish',t:'Rum and lime are in. Finish it.',n:'Rum and lime',p:[['rum',2],['lime',.75]],s:['simple','honey','sweetverm','mint','coffee','maraschino','grenadine','aromatic']},
+  {id:'c2',k:'finish',t:'Rye and bitters are in. Finish it.',n:'Rye and bitters',p:[['rye',2],['aromatic',2]],s:['sweetverm','lime','simple','cucumber','amaro','elderflower','maraschino','pineapple']},
+  {id:'c3',k:'finish',t:'Gin and lemon are in. Finish it.',n:'Gin and lemon',p:[['gin',2],['lemon',.75]],s:['honey','coffee','elderflower','simple','sweetverm','basil','amaro','cucumber']},
+  {id:'c4',k:'finish',t:'Tequila and lime are in. Finish it.',n:'Tequila and lime',p:[['tequila',2],['lime',.75]],s:['orange','agave','sweetverm','coffee','cucumber','grapefruit','elderflower','ginger']},
+  {id:'c5',k:'finish',t:'Mezcal and Campari are in. Finish it.',n:'Mezcal and Campari',p:[['mezcal',1],['campari',1]],s:['sweetverm','lemon','elderflower','dryverm','coffee','cucumber','simple','aromatic']},
+  {id:'c6',k:'finish',t:'Gin, lime and maraschino are in. Finish it.',n:'Gin, lime, maraschino',p:[['gin',.75],['lime',.75],['maraschino',.75]],s:['chartreuse','sweetverm','coffee','amaro','simple','honey','mint','dryverm']},
+  {id:'c7',k:'finish',t:'Two ounces of bourbon. No citrus. Finish it.',n:'Bourbon, no citrus',p:[['bourbon',2]],s:['aromatic','simple','cucumber','sweetverm','honey','coffee','orangebit','elderflower'],need:{sour:false}},
+  {id:'c8',k:'finish',t:'Cognac and lemon are in. Finish it.',n:'Cognac and lemon',p:[['cognac',2],['lemon',.75]],s:['orange','simple','coffee','honey','cucumber','sweetverm','chartreuse','aromatic']},
+  {id:'c9',k:'finish',t:'Bourbon, Aperol and lemon are in. Finish it.',n:'Bourbon, Aperol, lemon',p:[['bourbon',.75],['aperol',.75],['lemon',.75]],s:['amaro','coffee','dryverm','cucumber','honey','elderflower','lime','mint']},
+  {id:'c10',k:'finish',t:'Aged rum, pineapple and Campari are in. Finish it.',n:'Rum, pineapple, Campari',p:[['agedrum',1.5],['pineapple',1.5],['campari',.75]],s:['lime','simple','coffee','elderflower','sweetverm','cucumber','ginger','dryverm']},
+  {id:'c11',k:'finish',t:'Rye and Bénédictine are in. Finish it.',n:'Rye and Bénédictine',p:[['rye',2],['benedictine',.25]],s:['aromatic','sweetverm','lime','elderflower','cucumber','heering','absinthe','simple']},
+  {id:'c12',k:'finish',t:'Mezcal, Aperol and lime are in. Finish it.',n:'Mezcal, Aperol, lime',p:[['mezcal',.75],['aperol',.75],['lime',.75]],s:['yellowchar','chocbit','sweetverm','benedictine','coffee','agave','heering','elderflower']},
+  {id:'c13',k:'finish',t:'Gin and yellow Chartreuse are in. No citrus. Finish it.',n:'Gin and yellow Chartreuse',p:[['gin',2],['yellowchar',.25]],s:['orangebit','dryverm','lemon','coffee','chocbit','sweetverm','absinthe','heering'],need:{sour:false}},
+  {id:'c14',k:'finish',t:'Bourbon and Cherry Heering are in. Finish it.',n:'Bourbon and cherry',p:[['bourbon',2],['heering',.25]],s:['chocbit','sweetverm','cucumber','lemon','elderflower','aromatic','simple','lime']},
+  // make: an order and an empty glass
+  {id:'m1',k:'make',t:'Gin, tart and floral.',n:'Tart, floral gin',need:{base:['gin'],any:['elderflower','honey'],sour:true},s:['gin','lemon','lime','elderflower','simple','honey','cucumber','coffee','campari','sweetverm']},
+  {id:'m2',k:'make',t:'Mezcal, bitter, no citrus.',n:'Bitter mezcal',need:{base:['mezcal'],any:['campari','amaro'],sour:false},s:['mezcal','campari','sweetverm','amaro','aromatic','lime','elderflower','simple','coffee','agave']},
+  {id:'m3',k:'make',t:'Aged rum, bright and tropical.',n:'Tropical rum',need:{base:['agedrum'],any:['pineapple'],sour:true},s:['agedrum','pineapple','lime','simple','campari','ginger','sweetverm','coffee','elderflower','honey']},
+  {id:'m4',k:'make',t:'A whiskey sour, but not the usual one.',n:'Unusual whiskey sour',need:{base:['bourbon','rye'],any:['honey','ginger','aperol','amaro','mint','elderflower','chartreuse'],sour:true},s:['bourbon','rye','lemon','lime','honey','simple','ginger','aperol','amaro','mint','elderflower','cucumber']},
+  {id:'m5',k:'make',t:'Something dark for after dinner.',n:'After dinner',need:{base:['agedrum','bourbon','rye','cognac'],any:['coffee','amaro'],sour:false},s:['cognac','agedrum','rye','coffee','amaro','orangebit','aromatic','chocbit','heering','lemon','elderflower','simple']},
+  {id:'m6',k:'make',t:'Tequila, sour and a little bitter.',n:'Sour, bitter tequila',need:{base:['tequila'],any:['grapefruit','campari','aperol'],sour:true},s:['tequila','lime','grapefruit','campari','aperol','agave','sweetverm','coffee','cucumber','orange']},
+  {id:'m7',k:'make',t:'Vodka that tastes like a garden.',n:'Garden vodka',need:{base:['vodka'],any:['cucumber','basil','mint','elderflower'],sour:true},s:['vodka','lemon','lime','simple','elderflower','cucumber','basil','mint','coffee','amaro']},
+  {id:'m8',k:'make',t:'Like a martini, but softer.',n:'Soft martini',need:{base:['gin','vodka'],any:['dryverm'],also:['elderflower','maraschino','orange','chartreuse'],sour:false},s:['gin','vodka','dryverm','elderflower','maraschino','orangebit','orange','lemon','coffee','amaro']},
+  {id:'m9',k:'make',t:'Rye, no citrus, full of herbs.',n:'Herbal rye',need:{base:['rye'],any:['chartreuse','yellowchar','benedictine','amaro'],sour:false},s:['rye','chartreuse','yellowchar','benedictine','amaro','sweetverm','aromatic','maraschino','lime','cucumber','elderflower','simple']},
+  {id:'m10',k:'make',t:'Cherry and chocolate, no citrus.',n:'Cherry and chocolate',need:{base:['bourbon','rye','agedrum','cognac','mezcal'],any:['heering','cherrybit'],also:['chocbit'],alsoMsg:'The cherry is there. The order wanted chocolate too.',sour:false},s:['bourbon','agedrum','cognac','heering','cherrybit','chocbit','sweetverm','coffee','lemon','elderflower','simple','cucumber']},
+  {id:'m11',k:'make',t:'Strong, stirred, with a whiff of absinthe.',n:'A whiff of absinthe',need:{base:['rye','cognac','gin'],any:['absinthe'],sour:false},s:['rye','cognac','gin','absinthe','aromatic','simple','benedictine','dryverm','sweetverm','lemon','coffee','elderflower']},
+  {id:'m12',k:'make',t:'Tequila or mezcal, sour, with honeyed herbs.',n:'Honeyed agave sour',need:{base:['tequila','mezcal'],any:['yellowchar','benedictine'],sour:true},s:['tequila','mezcal','lime','lemon','yellowchar','benedictine','aperol','agave','pineapple','coffee','sweetverm','chocbit']}
+];
+
+// a drink that came back must stay the same drink
+for (const r of ROUNDS) if (r.k === 'fix') { const ids = r.p.map(e => e[0]); r.s = ids; r.need = { all: ids, sour: ids.includes('lemon') || ids.includes('lime') }; }
+
+const isSpirit = id => I[id].t === 'spirit';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const FR = { 0: '', .25: '¼', .5: '½', .75: '¾' };
+const oz = v => { const w = Math.floor(v + 1e-6), f = Math.round((v - w) * 4) / 4; return (w || '') + FR[f] || '0'; };
+const amt = (id, v) => I[id].u ? v + ' ' + I[id].u[v === 1 ? 0 : 1] : oz(v) + ' oz';
+
+// Sugar, acid and alcohol after ice. The dilution curves are Dave Arnold's, from Liquid Intelligence.
+function measure(d) {
+  let v = 0, al = 0, s = 0, a = 0, b = 0;
+  for (const [id, q] of d) { const g = I[id]; b += (g.b || 0) * q; if (g.u) { v += .02 * q; continue; } v += q; al += (g.abv || 0) / 100 * q; s += (g.s || 0) * q; a += (g.a || 0) * q; }
+  const p = v ? al / v : 0, sour = a >= 1.2;
+  const dil = sour ? -1.567 * p * p + 1.742 * p + .203 : -1.21 * p * p + 1.246 * p + .145;
+  const V = v * (1 + dil) || 1, m = { v, sour, abv: al / V * 100, sugar: s / V, acid: a / V, bitter: b / V };
+  const has = x => d.some(e => e[0] === x);
+  const over = (x, lo, hi, w) => x < lo ? (x - lo) / w : x > hi ? (x - hi) / w : 0;
+  if (sour) {
+    m.sw = Math.log(Math.max(.5, (s - 3 * b) / a)); m.swLo = Math.log(6.2); m.swHi = Math.log(11.2);
+    m.x = over(m.sw, m.swLo, m.swHi, .42);
+    m.stLo = 12.8; m.stHi = 20.8; m.y = over(m.abv, m.stLo, m.stHi, 2.6);
+    m.i = over(m.acid, .62, 1.15, .17);
+  } else {
+    m.sw = m.sugar - 5 * m.bitter; m.swLo = has('dryverm') ? .1 : 2; m.swHi = has('dryverm') ? 5 : 6; 
+    m.x = over(m.sw, m.swLo, m.swHi, 1.9);
+    m.stLo = 18; m.stHi = 31; m.y = over(m.abv, m.stLo, m.stHi, 3.2); m.i = 0;
+  }
+  m.z = Math.max(0, (m.bitter - .95) / .25);
+  return m;
+}
+function judge(d, need) {
+  const m = measure(d), ids = d.map(e => e[0]), notes = [];
+  const small = Math.max(0, (2.25 - m.v) / .6);
+  const bal = Math.exp(-(m.x ** 2 + m.y ** 2 + m.i ** 2 + m.z ** 2 + small ** 2));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const p = pairOf(ids[i], ids[j]); if (p) notes.push(p); }
+  const link = id => { let best = id === 'simple' || id === 'agave' ? 2.2 : 1.3; for (const o of ids) if (o !== id) { const p = pairOf(id, o); if (p && p[0] > best) best = p[0]; } return best; };
+  const others = ids.filter(id => !isSpirit(id));
+  let pair = others.length ? others.reduce((t, id) => t + link(id), 0) / others.length / 3 : .3;
+  if (need && need.all && !need.all.every(b => ids.includes(b))) return { m, score: 5, fault: 'miss', miss: 'You poured out something this drink cannot do without.', notes, clashes: [] };
+  const clashes = notes.filter(p => p[0] === 0);
+  pair = clamp(pair - .4 * clashes.length - .08 * notes.filter(p => p[0] === 1).length - .1 * Math.max(0, ids.length - 6), 0, 1);
+  const q = clamp((pair - .2) / .68, 0, 1);
+  let miss = '';
+  if (need) {
+    if (need.base && !need.base.some(b => ids.includes(b))) miss = 'The order asked for ' + need.base.map(b => I[b].f).join(' or ') + '.';
+    else if (need.sour === false && m.sour) miss = 'The order said no citrus, and this one is a sour.';
+    else if (need.sour === true && !m.sour) miss = 'The order wanted something tart, and there is not enough sour juice in here.';
+    else if (need.any && !need.any.some(b => ids.includes(b))) miss = 'Nothing in the glass answers the order. Look for ' + need.any.slice(0, 3).map(b => I[b].f).join(', ') + '.';
+    else if (need.also && !need.also.some(b => ids.includes(b))) miss = need.alsoMsg || 'That is a straight martini. The order wanted something to soften it.';
+  }
+  if (!ids.some(isSpirit)) miss = miss || 'There is no base spirit in here, so nothing holds it up.';
+  const score = Math.round(100 * bal * (.5 + .5 * q) * (miss ? .45 : 1));
+  // name the biggest problem
+  const F = [[Math.abs(m.x), m.x < 0 ? (m.sour ? 'sharp' : 'dry') : 'sticky'], [Math.abs(m.y), m.y < 0 ? 'thin' : 'hot'], [Math.abs(m.i) * .9, m.i < 0 ? 'hot' : 'sharpjuice'], [m.z, 'bitter'], [small, 'small']].sort((a, b) => b[0] - a[0])[0];
+  let fault = miss ? 'miss' : others.length === 0 ? 'bare' : F[0] > .32 ? F[1] : clashes.length ? 'clash' : score < 88 ? 'polite' : '';
+  return { m, score, fault, miss, notes: notes.sort((a, b) => b[0] - a[0]), clashes };
+}
+// best single change to the glass
+function bestFix(d, shelf, locked, need) {
+  const now = judge(d, need).score; let best = null;
+  const tryIt = (id, dq) => {
+    const cur = (d.find(e => e[0] === id) || [0, 0])[1], q = cur + dq; if (q < 0 || (locked.includes(id) && dq < 0)) return;
+    const n = d.filter(e => e[0] !== id); if (q > 0) n.push([id, q]); if (!n.length || n.reduce((t, e) => t + (I[e[0]].u ? .2 : e[1]), 0) > 4.5) return;
+    const s = judge(n, need).score - Math.abs(dq) * .5; if (s > now + 1 && (!best || s > best.s)) best = { id, dq, cur, q, s };
+  };
+  for (const id of new Set([...shelf, ...d.map(e => e[0])])) for (const st of I[id].u ? [1, -1, 2, -2] : [.25, -.25, .5, -.5, .75, -.75, 1, -1, 1.5, 2]) tryIt(id, st);
+  return best;
+}
+function closest(d) {
+  const W = (id, q) => I[id].u ? .12 : q; let best = null;
+  for (const c of CLASSICS) { let lo = 0, hi = 0; for (const id of new Set([...d, ...c.p].map(e => e[0]))) { const a = W(id, (d.find(e => e[0] === id) || [0, 0])[1]), b = W(id, (c.p.find(e => e[0] === id) || [0, 0])[1]); lo += Math.min(a, b); hi += Math.max(a, b); } const s = lo / hi; if (!best || s > best.s) best = { s, c }; }
+  return best && best.s > .45 ? best.c : null;
+}

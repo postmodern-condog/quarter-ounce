@@ -1,0 +1,14 @@
+const fs=require("fs");const G=new Function(fs.readFileSync("model.js","utf8")+";return {I,PAIRS,CLASSICS,ROUNDS,judge,amt,bestFix}")();
+const {I,PAIRS,CLASSICS,ROUNDS,judge,amt,bestFix}=G;
+for(const k in PAIRS)for(const x of k.split('+'))if(!I[x])console.log('BAD ID',k);
+if(process.argv[2])console.log=((l)=>(...a)=>globalThis.go&&l(...a))(console.log);
+const show=(d)=>d.map(([i,q])=>amt(i,q)+' '+I[i].f).join(', ');
+console.log('--classics');for(const c of CLASSICS){const r=judge(c.p);console.log(r.score,r.fault||'ok',c.name,'abv',r.m.abv.toFixed(1),'sw',(r.m.sour?Math.exp(r.m.sw):r.m.sw).toFixed(1),'acid',r.m.acid.toFixed(2),'bit',r.m.bitter.toFixed(2))}
+console.log('--fix start');for(const r of ROUNDS.filter(r=>r.k=='fix')){const j=judge(r.p,r.need);const f=bestFix(r.p,r.s,[],r.need);console.log(r.n,j.score,j.fault,f&&`${f.id} ${f.dq} -> ${f.s}`)}
+const only=process.argv[2];if(!only)process.exit();globalThis.go=1;
+const A=[.25,.5,.75,1,1.5,2];
+for(const r of ROUNDS.filter(r=>r.k!='fix'&&only.split(',').includes(r.id))){let out=[];const base=r.p||[];
+ const rec=(d,st)=>{if(d.length>base.length||0){const j=judge(d,r.need);out.push([j.score,show(d)])}
+  if(d.length-base.length>=(r.p?2:4))return;for(let i=st;i<r.s.length;i++){const id=r.s[i];for(const q of I[id].u?[1,2]:(isS(id)?[.75,1,1.5,2]:[.25,.5,.75,1])){rec([...d,[id,q]],i+1)}}};
+ const isS=id=>I[id].t=='spirit';rec(base,0);out.sort((a,b)=>b[0]-a[0]);
+ console.log(r.id,r.t,'| n>=90:',out.filter(o=>o[0]>=90).length,'of',out.length);out.filter((o,i)=>i%Math.max(1,Math.floor(out.filter(o=>o[0]>=90).length/3))==0).slice(0,3).forEach(o=>console.log('   ',o[0],o[1]))}

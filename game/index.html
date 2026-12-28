@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quarter ounce</title>
+<meta name="claude:search" content="A cocktail training game. Hold a bottle to pour and the drink fills the screen in flat layers of color, with each ingredient's name stretched to the size of its pour. Repair drinks that came back, finish half-built ones, and make drinks to order, then taste to learn about balance and flavor pairings. Includes an open bar for inventing drinks. Also: mixology game, bartender trainer, drink balance simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wght@800;900&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--air:light-dark(#c6b1ec,#4b3275);--deep:light-dark(#b39ade,#3c2662);--ink:light-dark(#23102f,#f4ecff);
+--counter:light-dark(#2a1439,#180a22);--counter2:light-dark(#432657,#2f1a40);--on:#f6eeff;--soft:#cdb9e4;--red:#de1230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--counter);color:var(--ink);font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--on);outline-offset:-3px;box-shadow:inset 0 0 0 5px #23102f}
+h1,h2,h3,p,ol,ul{margin:0;padding:0;list-style:none}
+#app{height:100%;min-height:600px;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+header,#order{background:var(--air);padding-inline:16px}
+header{display:flex;align-items:center;gap:14px;padding-top:10px;flex-wrap:wrap}
+h1{font:800 16px/1 Anybody,system-ui,sans-serif}
+#night{display:flex;gap:5px;flex:1;align-items:flex-end}
+#night li{width:14px;height:22px;position:relative;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
+#night li i{position:absolute;inset:auto 0 0;background:var(--ink)}
+#night li.now{box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 -1px var(--air),0 7px 0 -1px var(--ink);overflow:visible}
+#swap{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#order{padding-top:6px;padding-bottom:14px}
+h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:balance}
+#how{margin-top:6px;max-width:62ch}
+#glass{position:relative;background:var(--air);overflow:hidden;user-select:none;-webkit-user-select:none}
+#ticks i{position:absolute;left:0;height:2px;width:9px;background:var(--ink);opacity:.45}
+#ticks i.o{width:22px;opacity:1}
+#stack{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
+.layer{position:relative;flex:none;width:100%;overflow:hidden;display:block;text-align:right}
+.layer:disabled{cursor:default}
+.layer svg,#word svg,#ghost svg{position:absolute;left:0;top:0;display:block;pointer-events:none}
+.layer b{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:16px;line-height:1;white-space:nowrap}
+.layer:not(:disabled):hover::after{content:'';position:absolute;inset:0;background:#fff;opacity:.16}
+#stream{position:absolute;top:0;left:50%;width:14px;margin-left:-7px;display:none}
+#word,#ghost{position:absolute;inset:0 0 auto}
+#blend{position:absolute;inset:auto 0 0}
+#order,#glass{margin-top:-1px}
+#bar{color-scheme:dark;background:var(--counter);color:var(--on);display:flex;flex-direction:column;max-height:52dvh}
+.scrolls{overflow-y:auto;padding:12px 16px 4px;flex:1}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px 6px}
+.bottle{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-weight:600;font-size:14px;line-height:1.15;gap:5px}
+.free .bottle{touch-action:pan-y}
+#bar:has(.free){max-height:40dvh}
+.many .bottle{touch-action:pan-y}
+@media(max-width:560px){.many .bottle{padding-block:4px}.many .bottle svg{height:42px}}
+.bottle span{min-height:2.3em}
+.bottle svg{height:58px;width:44px;transition:transform .15s;transform-origin:50% 40%}
+
+.bottle .dim{filter:drop-shadow(0 0 1px #cdb9e4) drop-shadow(0 0 1px #cdb9e4)}
+.few #shelf{grid-template-columns:repeat(auto-fit,minmax(90px,150px))}.few .bottle svg{height:92px;width:66px}
+.bottle:hover svg{transform:translateY(-3px)}
+.bottle.on svg{transform:translateY(-6px) rotate(24deg)}
+.acts{display:flex;gap:8px;padding:10px 16px max(14px,env(safe-area-inset-bottom));flex-wrap:wrap}
+.acts button{min-height:48px;padding:0 18px;font-weight:700;background:var(--counter2);flex:0 1 auto}
+.acts .go{background:var(--red);color:#fff;flex:1 1 140px;font:800 18px/1 Anybody,system-ui,sans-serif}
+.acts button:disabled{opacity:.45;cursor:default}
+h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
+.scrolls>*+*{margin-top:18px}
+.axis{display:grid;grid-template-columns:4.2em 1fr 4.2em;align-items:center;gap:10px;font-size:15px;margin-top:8px}
+.axis span:last-child{text-align:right}
+.axis div{height:26px;background:var(--counter2);position:relative}
+.axis em{position:absolute;inset:0 30%;background:#c6b1ec}
+.axis i{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#ff3d57;box-shadow:0 0 0 2px var(--counter)}
+.cap{font-size:14px;color:var(--soft);margin-top:8px}
+.pairs li{display:grid;grid-template-columns:20px 1fr;gap:12px}
+.pairs li+li{margin-top:12px}
+.pairs s{display:block;background:linear-gradient(var(--a) 50%,var(--b) 50%);text-decoration:none}
+.pairs b{display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.cmp p{font-weight:700;margin-bottom:6px}
+.cmp div div{padding:0 8px;font-size:13px;font-weight:600;line-height:1.2;display:flex;align-items:center;overflow:hidden}
+#fix{background:var(--counter2);padding:12px 14px;font-weight:600}
+.tall{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
+.tall div{display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:800 17px/1 Anybody,system-ui,sans-serif}
+.names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:13px;line-height:1.2;text-align:center;font-weight:600;gap:4px;padding:8px 0 0}
+.recipe{white-space:pre-line}
+#say{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.done #glass{min-height:150px}
+.done #bar{max-height:64dvh}
+.done #app,.done#app{grid-template-rows:auto auto minmax(150px,1fr) auto}
+@media(min-width:900px){
+#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px!important}
+#bar{grid-column:2;grid-row:1/-1;max-height:none!important;height:100%}
+header,#order{padding-inline:28px}.scrolls{padding:24px 24px 8px}.acts{padding:14px 24px 24px}
+#shelf{grid-template-columns:repeat(4,1fr);gap:18px 6px}.few #shelf{grid-template-columns:repeat(3,1fr)}.bottle svg{height:74px;width:56px}}
+@media(max-width:480px){.acts{gap:6px}.acts button{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){.bottle svg{transition:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="swap"></button></header>
+<section id="order"><h2 id="ask"></h2><p id="how"></p></section>
+<section id="glass" aria-label="The glass"><div id="ticks" aria-hidden="true"></div><div id="ghost" aria-hidden="true"></div><div id="stack"></div><div id="stream"></div><div id="blend"></div><div id="word" aria-hidden="true"></div></section>
+<section id="bar" aria-label="The bar"></section>
+</main>
+<div id="say" role="status"></div>
+<script src="model.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), CAP = 4.5, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let mem = load('quarter-ounce', { seen: [], lean: [] }), S;
+
+// ---------- color and lettering ----------
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const inkOn = h => lum(h) > .2 ? '#23102f' : '#fff';
+function blend(d) {
+  let t = 0; const c = [0, 0, 0];
+  for (const [id, q] of d) { const w = (I[id].u ? .05 : q) * (I[id].w || 1); t += w; rgb(I[id].c).forEach((v, i) => c[i] += w * v * v); }
+  return '#' + c.map(v => Math.round(Math.sqrt(v / (t || 1))).toString(16).padStart(2, '0')).join('');
+}
+const cx = document.createElement('canvas').getContext('2d'); let sizes = {};
+function size(t) { if (sizes[t]) return sizes[t]; cx.font = "900 100px Anybody, system-ui, sans-serif"; const m = cx.measureText(t); return sizes[t] = [m.actualBoundingBoxRight + m.actualBoundingBoxLeft, m.actualBoundingBoxAscent, m.actualBoundingBoxLeft]; }
+// Letters are stretched to fill the box, so the size of the word is the size of the pour.
+function big(text, W, H, fill, room = 96) {
+  const t = text.toUpperCase(), [w, cap, l] = size(t), pad = Math.min(14, H * .16), h = H - pad * 2;
+  if (h < 3) return '';
+  const sy = h / cap, sx = Math.min((W - 16 - room) / w, sy * 2.6);
+  return `<svg width="${W}" height="${H}"><text transform="translate(${16 + l * sx} ${H - pad}) scale(${sx} ${sy})" fill="${fill}" style="font:900 100px Anybody,system-ui,sans-serif">${t}</text></svg>`;
+}
+
+// ---------- bottles ----------
+const shade = 'fill="#1b0826" opacity=".2"', shine = 'fill="#fff" opacity=".5"';
+const SHAPES = {
+  tall: c => `<path fill="#1b0826" d="M17 0h10v9H17z"/><path fill="#f6eeff" d="M18 7h8v2h-8z"/><path fill="${c}" d="M18 9h8v13c0 4 7 5 7 12v32H11V34c0-7 7-8 7-12z"/><path ${shade} d="M26 9v13c0 4 7 5 7 12v32h-7V34z"/><path fill="#f6eeff" d="M11 40h22v15H11z"/><path ${shine} d="M13 34h2v5h-2zM13 57h2v7h-2z"/>`,
+  squat: c => `<path fill="#1b0826" d="M17 4h10v9H17z"/><path fill="${c}" d="M18 13h8v7h9c3 0 4 2 4 5v41H5V25c0-3 1-5 4-5h9z"/><path ${shade} d="M30 20h5c3 0 4 2 4 5v41h-9z"/><path fill="#f6eeff" d="M10 34h24v18H10z"/><path ${shine} d="M8 24h2v8H8zM8 55h2v8H8z"/>`,
+  round: c => `<path fill="#1b0826" d="M17 0h10v9H17z"/><path fill="${c}" d="M18 9h8v15c8 2 13 9 13 19 0 11-4 18-8 23H13C9 61 5 54 5 43c0-10 5-17 13-19z"/><path ${shade} d="M26 24c8 2 13 9 13 19 0 11-4 18-8 23h-5c4-7 6-14 6-23s-2-15-6-19z"/><circle cx="21" cy="44" r="9.5" fill="#f6eeff"/><path ${shine} d="M9 36h2v13H9z"/>`,
+  jar: c => `<path fill="#f6eeff" d="M12 16h20v7H12z"/><path fill="${c}" d="M11 25h22c4 3 5 6 5 10v31H6V35c0-4 1-7 5-10z"/><path ${shade} d="M29 25h4c4 3 5 6 5 10v31h-9z"/><path ${shine} d="M10 36h2v22h-2z"/>`,
+  dasher: c => `<path fill="#1b0826" d="M19 10h6v6h-6z"/><path fill="#ffce2b" d="M16 16h12v7H16z"/><path fill="${c}" d="M17 23h10c1 6 5 6 5 11v32H12V34c0-5 4-5 5-11z"/><path fill="#f6eeff" d="M12 32h20v24H12z"/><path ${shade} d="M27 23c1 6 5 6 5 11v32h-5z"/>`,
+  citrus: c => `<circle cx="22" cy="46" r="20" fill="${c}"/><circle cx="22" cy="46" r="16.5" fill="#fffbe8"/>${[0, 60, 120, 180, 240, 300].map(a => `<path fill="${c}" transform="rotate(${a} 22 46)" d="M22 43.500L15.500 33.500Q22 28 28.500 33.500z"/>`).join('')}<path ${shade} d="M22 66a20 20 0 0 0 0-40 24 24 0 0 1 0 40z"/>`,
+  mister: c => `<path fill="#f6eeff" d="M14 12h17v8H14z"/><path fill="#1b0826" d="M18 20h8v6h-8z"/><path fill="${c}" d="M14 26h16c4 2 6 5 6 9v31H8V35c0-4 2-7 6-9z"/><path ${shade} d="M27 26h3c4 2 6 5 6 9v31h-9z"/><path ${shine} d="M12 37h2v20h-2z"/><path fill="${c}" d="M8 14h3v3H8zM3 9h3v3H3zM3 15h3v3H3zM3 21h3v3H3z"/>`,
+  leaf: c => `<path fill="${c}" d="M21 40C8 40 3 30 4 17c13 0 19 9 17 23zM23 34C22 20 28 12 40 11c2 13-5 22-17 23zM22 56C10 58 5 52 3 43c10-3 17 2 19 13zM24 52c0-11 6-16 16-15 0 10-6 16-16 15z"/><path fill="none" stroke="#1b0826" stroke-opacity=".45" stroke-width="2" d="M6 19q14 12 16 47M38 13Q26 24 23 38M6 45q10 3 16 12M38 39q-9 4-14 13"/>`,
+  slice: c => `<circle cx="16" cy="38" r="14" fill="#1b0826" opacity=".35"/><circle cx="27" cy="50" r="16" fill="${c}"/><circle cx="27" cy="50" r="12.5" fill="#fbf7df"/><circle cx="15" cy="35" r="13" fill="${c}"/><circle cx="15" cy="35" r="10" fill="#fbf7df"/><g fill="${c}"><circle cx="15" cy="35" r="4"/><circle cx="27" cy="50" r="5"/></g>`
+};
+const art = id => `<svg class="${lum(I[id].c) < .06 ? 'dim' : ''}" viewBox="0 0 44 66" aria-hidden="true">${SHAPES[I[id].k](I[id].c)}</svg>`;
+
+// ---------- state ----------
+const pick = (k, n, got = []) => { const all = ROUNDS.filter(r => r.k === k && !got.includes(r.id)), fresh = all.filter(r => !mem.seen.includes(r.id)); const o = (fresh.length >= n ? fresh : all).sort(() => Math.random() - .5); return o.slice(0, n).map(r => r.id); };
+const round = () => S.bar ? { k: 'bar', t: 'Make anything.', n: 'My drink', s: Object.keys(I) } : ROUNDS.find(r => r.id === S.ids[S.i]);
+const copy = v => JSON.parse(JSON.stringify(v));
+function newNight() {
+  const first = !mem.seen.length, fix = first ? ['f1', ...pick('fix', 1, ['f1'])] : pick('fix', 2);
+  S = { ids: [...fix, ...pick('finish', 2), ...pick('make', 2)], i: 0, log: [], bar: null }; setup();
+}
+function setup() { const r = round(); S.d = copy(r.p || []); S.lock = r.k === 'finish' ? r.p.map(e => e[0]) : []; S.past = []; S.tries = 0; S.phase = 'mix'; draw(); }
+const qty = id => (S.d.find(e => e[0] === id) || [0, 0])[1];
+function put(id, q) { const e = S.d.find(e => e[0] === id); if (q <= 0) S.d = S.d.filter(x => x !== e); else if (e) e[1] = q; else S.d.push([id, q]); }
+const tallOf = (id, q) => I[id].u ? .2 + .04 * q : q;
+const total = d => d.reduce((t, [id, q]) => t + tallOf(id, q), 0);
+const say = t => { $('say').textContent = t; };
+const persist = () => store('quarter-ounce-now', S);
+
+// ---------- the glass ----------
+const els = new Map();
+function drawGlass() {
+  const W = $('glass').clientWidth, H = $('glass').clientHeight, px = H / CAP, mix = S.phase === 'mix';
+  $('ticks').innerHTML = Array.from({ length: 17 }, (_, i) => `<i class="${i % 4 === 3 ? 'o' : ''}" style="bottom:${(i + 1) * px / 4 - 1}px"></i>`).join('');
+  $('ticks').hidden = !mix;
+  $('ghost').innerHTML = mix && !S.d.length ? big('Empty', W, H, 'var(--deep)', 16) : '';
+  for (const [id, el] of els) if (!mix || !S.d.some(e => e[0] === id)) { el.remove(); els.delete(id); }
+  if (!mix) return;
+  S.d.forEach(([id, q]) => {
+    let el = els.get(id);
+    if (!el) { el = document.createElement('button'); el.className = 'layer'; el.onclick = () => takeOut(id); els.set(id, el); }
+    if (el.parentNode !== $('stack') || S.d.length !== $('stack').children.length) $('stack').append(el);
+    const h = tallOf(id, q) * px, shown = I[id].u ? q : Math.max(.25, Math.round(q * 4) / 4), c = I[id].c, ink = inkOn(c);
+    el.style.cssText = `height:${h}px;background:${c};color:${ink}`; el.disabled = S.lock.includes(id);
+    el.setAttribute('aria-label', amt(id, shown) + ' ' + I[id].f + (el.disabled ? '' : '. Take some out'));
+    el.innerHTML = big(I[id].n, W, h, ink, I[id].u ? 124 : 96) + `<b style="font-size:${Math.min(20, h < 17 ? h * .8 : Math.max(13, h * .6))}px">${amt(id, shown)}</b>`;
+  });
+}
+function takeOut(id) { if (S.phase !== 'mix' || pour) return; remember(); put(id, qty(id) - (I[id].u ? 1 : .25)); after(id); }
+function remember() { S.past.push(copy(S.d)); if (S.past.length > 60) S.past.shift(); }
+function after(id) { const q = qty(id); say(q ? amt(id, q) + ' ' + I[id].f : 'No ' + I[id].f); drawGlass(); acts(); persist(); }
+
+// ---------- pouring: hold for a stream, tap for a quarter ounce ----------
+let pour = null;
+function start(id, btn) {
+  if (S.phase !== 'mix' || pour) return;
+  if (S.d.length >= 8 && !qty(id)) return say('That is plenty of ingredients');
+  pour = { id, btn, t: performance.now(), base: qty(id), live: false }; btn.classList.add('on'); requestAnimationFrame(flow);
+}
+const HOLD = 160, RATE = .72;
+function flow(now) { if (!pour) return; trickle(now); requestAnimationFrame(flow); }
+function trickle(now) {
+  const dt = now - pour.t - HOLD, { id, base } = pour;
+  if (dt > 0) {
+    if (!pour.live) { pour.live = true; remember(); }
+    const room = CAP - total(S.d.filter(e => e[0] !== id));
+    let q = I[id].u ? Math.min(6, base + 1 + Math.floor(dt / 420)) : Math.min(room, base + RATE * dt / 1000);
+    if (tallOf(id, q) > room + .001) q = base;
+    if (q > 0) put(id, q);
+    drawGlass();
+    const H = $('glass').clientHeight, st = $('stream').style; st.display = 'block'; st.background = I[id].c; st.height = H * (1 - total(S.d) / CAP) + 'px';
+  }
+}
+function stop(cancel) {
+  if (!pour) return; if (!cancel) trickle(performance.now()); const { id, live, base, btn } = pour; pour = null; btn.classList.remove('on'); $('stream').style.display = 'none';
+  if (live) { if (!I[id].u) { const room = CAP - total(S.d.filter(e => e[0] !== id)); put(id, Math.min(Math.floor(room * 4 + .001) / 4, Math.max(base + .25, Math.round(qty(id) * 4) / 4))); } after(id); }
+  else if (!cancel) nip(id);
+}
+function nip(id) {
+  if (S.d.length >= 8 && !qty(id)) return;
+  const q = qty(id) + (I[id].u ? 1 : .25);
+  if (total(S.d.filter(e => e[0] !== id)) + tallOf(id, q) > CAP + .001 || (I[id].u && q > 6)) return say('The glass is full');
+  remember(); put(id, q); after(id);
+}
+addEventListener('pointerup', () => stop()); addEventListener('pointercancel', () => stop(true)); addEventListener('blur', () => stop(true));
+
+// ---------- the bar ----------
+function acts() {
+  const b = $('taste'); if (!b) return;
+  b.disabled = !S.d.length || (S.lock.length && S.d.length === S.lock.length); $('undo').disabled = !S.past.length;
+}
+function drawShelf() {
+  const r = round();
+  $('bar').innerHTML = `<div class="scrolls ${S.bar ? 'free' : r.s.length < 5 ? 'few' : r.s.length > 8 ? 'many' : ''}"><div id="shelf">${r.s.map(id => `<button class="bottle" data-id="${id}" aria-label="Pour ${I[id].f}">${art(id)}<span>${I[id].n}</span></button>`).join('')}</div></div>
+  <div class="acts"><button class="go" id="taste">Taste it</button><button id="undo">Undo</button><button id="over">Start over</button></div>`;
+  for (const b of document.querySelectorAll('.bottle')) {
+    b.onpointerdown = e => { if (e.button === 0) start(b.dataset.id, b); };
+    b.onclick = e => { if (e.detail === 0) nip(b.dataset.id); }; b.oncontextmenu = e => e.preventDefault();
+  }
+  $('taste').onclick = serve;
+  $('undo').onclick = () => { if (S.past.length) { S.d = S.past.pop(); drawGlass(); acts(); persist(); } };
+  $('over').onclick = () => { remember(); S.d = copy(r.p || []); drawGlass(); acts(); persist(); };
+  acts();
+}
+
+// ---------- tasting ----------
+const WORD = { '': 'Another', sharp: 'Sharp', dry: 'Dry', sticky: 'Sticky', thin: 'Thin', hot: 'Hot', sharpjuice: 'Sour', bitter: 'Bitter', clash: 'Clash', polite: 'Polite', bare: 'Bare', miss: 'Not it', small: 'Short' };
+function why(j) {
+  const sum = f => S.d.filter(([id]) => !I[id].u && f(I[id])).reduce((t, e) => t + e[1], 0);
+  const sour = sum(g => g.a > 5), sweet = sum(g => g.s > 15), spirit = sum(g => g.t === 'spirit');
+  const has = (v, w) => v ? `${oz(v)} oz of ${w}` : `no ${w}`;
+  return {
+    '': 'Balanced, and the flavors belong together. They want another.',
+    sharp: `Sharp. There is ${has(sour, 'sour juice')} and ${has(sweet, 'anything sweet')} to meet it.`,
+    dry: `Dry and stern. There is ${has(spirit, 'spirit')} and ${has(sweet, 'anything sweet')} to round it off.`,
+    sticky: j.m.sour ? `Sticky. The sweet side (${oz(sweet)} oz) is running over ${oz(sour)} oz of sour.` : 'Sticky. With no citrus to cut it, a little sugar goes a long way.',
+    thin: 'Thin. Once the ice melts in, there is not enough spirit left to taste.',
+    hot: j.m.sour ? 'Hot. The spirit is shouting over everything else in the glass.' : 'Hot. Nothing here is softening the alcohol.',
+    sharpjuice: 'Sour. The juice is crowding everything else out of the glass.',
+    bitter: 'Bitter, and it stays bitter. Bitterness needs sugar and spirit in equal measure.',
+    clash: 'The balance is fine, but two of these flavors are fighting.',
+    polite: 'Polite. Nothing is wrong with it, but nothing in it has much to say to anything else.',
+    bare: 'That is just spirit in a glass. It needs something to talk to.',
+    small: 'That is only a couple of sips. Most drinks start around 3 oz before ice.',
+    miss: j.miss
+  }[j.fault];
+}
+const pos = (v, lo, hi) => clamp(.3 + .4 * (v - lo) / (hi - lo), .03, .97);
+function serve() {
+  if (pour || !S.d.length) return; const r = round(), j = judge(S.d, r.need);
+  S.tries++; S.phase = 'taste';
+  if (!S.bar) {
+    const e = S.log[S.i] || (S.log[S.i] = { n: r.n, k: r.k, first: j.score, score: -1 });
+    if (j.score >= e.score) Object.assign(e, { score: j.score, d: copy(S.d), c: blend(S.d) });
+    if (S.tries === 1) { if (r.k !== 'fix') mem.lean = [...mem.lean, [pos(j.m.sw, j.m.swLo, j.m.swHi) - .5, pos(j.m.abv, j.m.stLo, j.m.stHi) - .5]].slice(-12); mem.seen = [...mem.seen.filter(x => x !== r.id), r.id].slice(-24); store('quarter-ounce', mem); }
+  }
+  draw(true); say(`${WORD[j.fault]}. ${why(j)} They finished ${j.score} percent.`);
+}
+const strata = d => d.slice().reverse().map(([id, q]) => `<div style="height:${I[id].u ? 20 : q * 76}px;background:${I[id].c};color:${inkOn(I[id].c)}">${amt(id, q).replace(' oz', '')} ${I[id].n.toLowerCase().replace(/campari|aperol|chartreuse|bénédictine|heering/, w => w[0].toUpperCase() + w.slice(1))}</div>`).join('');
+function drawNotes() {
+  const r = round(), j = judge(S.d, r.need), m = j.m, c = closest(S.d) || (r.k === 'fix' && CLASSICS.find(x => x.name === r.n));
+  const cap = s => s[0].toUpperCase() + s.slice(1), notes = [...j.clashes, ...j.notes.filter(p => p[0] > 0 && p[0] !== 2), ...j.notes.filter(p => p[0] === 2)].slice(0, 3);
+  const last = !S.bar && S.i === S.ids.length - 1, good = j.score >= 88;
+  const axis = (a, b, v) => `<div class="axis"><span>${a}</span><div><em></em><i style="left:${v * 100}%"></i></div><span>${b}</span></div>`;
+  $('bar').innerHTML = `<div class="scrolls"><div><h3>${why(j)}</h3><p class="cap">They finished ${j.score}% of it.</p></div>
+  <div>${axis(m.sour ? 'Sour' : 'Dry', 'Sweet', pos(m.sw, m.swLo, m.swHi))}${axis('Weak', 'Strong', pos(m.abv, m.stLo, m.stHi))}<p class="cap">The pale block is where good ${m.sour ? 'sours' : 'stirred drinks'} sit. Yours is about ${Math.round(m.abv)}% alcohol after ${m.sour ? 'shaking' : 'stirring'} with ice.</p></div>
+  <p id="fix" hidden></p>
+  ${notes.length ? `<ul class="pairs">${notes.map(p => `<li><s style="--a:${I[p[2]].c};--b:${I[p[3]].c}"></s><p><b>${cap(I[p[2]].f)} and ${I[p[3]].f}</b>${p[1]}</p></li>`).join('')}</ul>` : ''}
+  ${c ? `<div><div class="cmp"><div><p>Yours</p>${strata(S.d)}</div><div><p>${c.name}</p>${strata(c.p)}</div></div><p style="margin-top:10px">${c.rule}</p></div>` : ''}
+  ${S.bar ? `<p class="recipe">${recipe(S.d)}</p>` : ''}</div>
+  <div class="acts"><button class="go" id="next">${S.bar ? 'New drink' : last ? 'See the night' : 'Next drink'}</button><button id="adjust">Adjust it</button>${good ? '' : '<button id="hint">Show a fix</button>'}${S.bar ? '<button id="copy">Copy recipe</button>' : ''}</div>`;
+  $('adjust').onclick = () => { S.phase = 'mix'; draw(); };
+  $('next').onclick = () => { if (S.bar) setup(); else if (last) { S.phase = 'end'; draw(true); } else { S.i++; setup(); } };
+  if ($('hint')) $('hint').onclick = () => {
+    const g = bestFix(S.d, r.s, S.lock, r.need), f = g && g.s >= 55 && (g.q <= 1 || g.dq < 0 || isSpirit(g.id) || g.cur) ? g : null, e = $('fix'); e.hidden = false; $('hint').remove();
+    e.textContent = !f ? `No single change saves this one. Start over with 1½ to 2 oz of ${(r.need && r.need.base || S.d.map(x => x[0]).filter(isSpirit)).map(b => I[b].f).slice(0, 3).join(' or ') || 'a spirit'} and build around it.` : `${f.cur ? (f.dq > 0 ? 'Add' : 'Take out') : 'Add'} ${amt(f.id, Math.abs(f.dq))} ${I[f.id].f}${f.cur && f.q ? `, for ${amt(f.id, f.q)} in all` : ''}. That is the biggest single improvement.`;
+    e.scrollIntoView({ block: 'nearest' });
+  };
+  if ($('copy')) $('copy').onclick = () => clip($('copy'), S.d);
+}
+function recipe(d) {
+  const mist = d.some(e => e[0] === 'absinthe'), crush = d.filter(([id]) => ['mint', 'basil', 'cucumber', 'ginger'].includes(id)).map(([id]) => I[id].f);
+  return d.map(([id, q]) => amt(id, q) + ' ' + I[id].f).join('\n') + '\n' + (crush.length ? `Press the ${crush.join(' and ')} first. ` : '') + (measure(d).sour || d.some(e => e[0] === 'pineapple') ? 'Shake with ice and strain' : 'Stir with ice and strain') + (mist ? ' into a glass misted with the absinthe.' : '.');
+}
+async function clip(b, d) { try { await navigator.clipboard.writeText(recipe(d)); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; } }
+
+// The word grows into the space the guest drank.
+let run = 0;
+function drain(animate) {
+  const W = $('glass').clientWidth, H = $('glass').clientHeight, j = judge(S.d, round().need), c = blend(S.d);
+  const from = total(S.d) / CAP, to = Math.max(.7, from) * (1 - j.score / 100), me = ++run, t0 = performance.now();
+  const paint = v => { $('blend').style.cssText = `height:${v * H}px;background:${c}`; $('word').innerHTML = big(WORD[j.fault], W, H * (1 - v), 'var(--ink)', 16); };
+  if (!animate || still) return paint(to);
+  const step = now => { if (me !== run) return; const t = clamp((now - t0 - 250) / 1100, 0, 1), e = 1 - (1 - t) ** 3; paint(from + (to - from) * e); if (t < 1) requestAnimationFrame(step); };
+  paint(from); requestAnimationFrame(step);
+}
+
+// ---------- end of the night ----------
+function drawEnd() {
+  const L = S.log, right = L.filter(e => e.first >= 88).length, own = L.filter(e => e.k === 'make').sort((a, b) => b.score - a.score)[0];
+  const H = $('glass').clientHeight;
+  $('blend').style.cssText = 'height:0'; $('word').innerHTML = `<div class="tall" style="height:${H}px">${L.map(e => `<div style="height:${Math.max(30, e.score / 100 * H)}px;background:${e.c};color:${inkOn(e.c)}">${e.score}%</div>`).join('')}</div>`;
+  const n = mem.lean.length, avg = i => mem.lean.reduce((t, e) => t + e[i], 0) / n, a = avg(0), b = avg(1);
+  const lean = [Math.abs(a) > .09 && (a > 0 ? 'sweet' : 'sour or dry'), Math.abs(b) > .09 && (b > 0 ? 'strong' : 'weak')].filter(Boolean);
+  const tip = n < 4 ? 'After another night, this is where you will see which way your pours lean.' : lean.length ? `Over your last ${n} first tries, you lean ${lean.join(' and ')}. ${Math.abs(a) >= Math.abs(b) ? (a > 0 ? 'Next time, pour the sweet a quarter ounce short and taste.' : 'Next time, give the sweet side another quarter ounce.') : (b > 0 ? 'Next time, let the other ingredients take up more of the glass.' : 'Next time, start from 2 oz of spirit and build around it.')}` : `Over your last ${n} first tries, you do not lean sweet, sour, strong or weak. That is a steady hand.`;
+  $('bar').innerHTML = `<div class="scrolls"><div class="names">${L.map(e => `<span>${e.n}</span>`).join('')}</div>
+  <h3>${right ? `${right} of ${L.length} were right on the first taste.` : 'None were right on the first taste. That is what the second taste is for.'}</h3><p>${tip}</p>
+  ${own && own.score >= 75 ? `<div><p><b>Make this one for real</b></p><p class="recipe">${recipe(own.d)}</p></div>` : ''}</div>
+  <div class="acts"><button class="go" id="again">Another night</button>${own && own.score >= 75 ? '<button id="copy">Copy recipe</button>' : ''}</div>`;
+  $('again').onclick = newNight; if ($('copy')) $('copy').onclick = () => clip($('copy'), own.d);
+}
+
+// ---------- everything ----------
+const HOW = {
+  fix: 'The ingredients are right and the amounts are wrong. Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take ¼ oz out.',
+  finish: 'What is in the glass stays. Choose what goes with it, and how much.',
+  make: 'You do not need every bottle.',
+  bar: 'Pour something you have never had.'
+};
+function draw(animate) {
+  const r = round(), end = S.phase === 'end';
+  $('app').classList.toggle('done', S.phase !== 'mix');
+  $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : HOW[r.k]; $('how').hidden = S.phase === 'taste';
+  $('night').innerHTML = S.bar ? '' : S.ids.map((_, i) => `<li class="${i === S.i && !end ? 'now' : ''}" aria-label="Drink ${i + 1}${S.log[i] ? ', ' + S.log[i].score + '% finished' : ''}"><i style="height:${S.log[i] ? S.log[i].score : 0}%"></i></li>`).join('');
+  $('swap').textContent = S.bar ? 'Back to orders' : 'Open bar';
+  run++; if (S.phase === 'mix') { $('word').innerHTML = ''; $('blend').style.cssText = 'height:0'; drawShelf(); drawGlass(); }
+  else if (end) { drawGlass(); drawEnd(); } else { drawNotes(); drawGlass(); drain(animate); }
+  persist();
+}
+$('swap').onclick = () => {
+  if (pour) return;
+  if (S.bar) { const mine = copy({ ...S, bar: null }); S = S.bar; S.tab = mine; draw(); }
+  else { const hold = copy({ ...S, tab: undefined }), tab = S.tab; if (tab) { S = { ...tab, bar: hold }; draw(); } else { S = { ids: [], i: 0, log: [], bar: hold }; setup(); } }
+};
+const ro = new ResizeObserver(() => { if (!S || pour) return; if (S.phase === 'mix') drawGlass(); else if (S.phase === 'taste') drain(); else drawEnd(); }); 
+const boot = data => {
+  const old = data && data.S || load('quarter-ounce-now', null);
+  const ok = s => s && s.ids.every(id => ROUNDS.some(r => r.id === id)) && s.d.every(e => I[e[0]]) && (s.bar ? ok(s.bar) : s.ids.length);
+  try { if (ok(old)) { S = old; draw(); } else newNight(); } catch { newNight(); }
+  ro.observe($('glass'));
+};
+if (document.fonts) document.fonts.load('900 100px Anybody').then(() => { sizes = {}; if (S && S.phase === 'mix') drawGlass(); else if (S && S.phase === 'taste') drain(); }).catch(() => {});
+window.claude?.hot?.snapshot(() => ({ S }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
