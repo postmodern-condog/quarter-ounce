@@ -500,3 +500,36 @@ function closest(d) {
   for (const c of CLASSICS) { let lo = 0, hi = 0; for (const id of new Set([...d, ...c.p].map(e => e[0]))) { const a = W(id, (d.find(e => e[0] === id) || [0, 0])[1]), b = W(id, (c.p.find(e => e[0] === id) || [0, 0])[1]); lo += Math.min(a, b); hi += Math.max(a, b); } const s = lo / hi; if (!best || s > best.s) best = { s, c }; }
   return best && best.s > .45 ? best.c : null;
 }
+
+// One rule to end the night on. e.f is the fault of the first taste, e.fd is what was in the glass.
+const SOUR_RULE = 'A sour starts at 2 spirit, ¾ sour, ¾ sweet.';
+const GOOD_RULES = [
+  'Keep the numbers and swap one bottle. That is how most new drinks are made.',
+  'Split one ingredient into two halves that get along. You get depth without touching the balance.',
+  'When a drink is right, change it by a quarter ounce and taste again. That is how you learn where the edges are.'
+];
+function ruleOf(e) {
+  const sour = measure(e.fd).sour, has = t => e.fd.some(x => I[x[0]].t === t);
+  const rule = {
+    sharp: has('sweet') || !has('liqueur') ? SOUR_RULE : 'Liqueur has under half the sugar of syrup. Against ¾ sour, back it up with about ¼ syrup.',
+    sticky: sour && !has('sweet') ? 'Liqueurs add up. Against ¾ sour, stop at about 1½ in all.' : sour ? 'Never pour more syrup than sour. Start them level, at ¾ each.' : 'No citrus? For 2 spirit, start at ¼ syrup or ½ liqueur.',
+    dry: 'Give 2 spirit one sweet partner: ¼ syrup, ½ liqueur or 1 sweet vermouth.',
+    thin: 'Start with 2 spirit and build around it. Ice waters down everything you pour.',
+    hot: sour ? SOUR_RULE : 'Stirring spirit with vermouth? Start at 2 to 1.',
+    sharpjuice: 'Most drinks want ¾ lemon or lime. Past an ounce, juice is all you taste.',
+    bitter: 'Bitter needs equal parts strong and sweet. A Negroni is 1, 1, 1 for a reason.',
+    clash: 'Taste two things together before you add a third.',
+    polite: 'Every bottle needs a friend in the glass. If it has none, leave it out.',
+    miss: 'Pick the spirit first, then the one flavor the drink is about. Everything else supports those two.',
+    small: 'Most drinks come to about 3 oz before ice. Build to that, then adjust.'
+  };
+  rule.bare = rule.dry;
+  return rule[e.f];
+}
+function ruleFor(log) {
+  const off = log.filter(e => e.f && e.first < 88), by = {};
+  for (const e of off) { const g = by[ruleOf(e)] ||= { cost: 0, all: [] }; g.all.push(e); g.cost += (100 - e.first) * (e.f === 'miss' ? .4 : 1); } // misreading an order teaches less than a bad balance
+  const [rule, g] = Object.entries(by).sort((a, b) => b[1].cost - a[1].cost)[0] || [];
+  if (rule) return { rule, from: g.all.sort((a, b) => a.first - b.first)[0], times: g.all.length };
+  return { rule: log.length && log.every(e => e.first >= 88) ? GOOD_RULES[log.reduce((t, e) => t + e.first, 0) % 3] : SOUR_RULE };
+}

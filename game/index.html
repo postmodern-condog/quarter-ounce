@@ -81,6 +81,8 @@ h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
 .tall div{display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:800 17px/1 Anybody,system-ui,sans-serif}
 .names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:13px;line-height:1.2;text-align:center;font-weight:600;gap:4px;padding:8px 0 0}
 .recipe{white-space:pre-line}
+.rule{background:#c6b1ec;color:#23102f;padding:16px;margin-inline:-16px}
+.rule h3{font:900 clamp(23px,6vw,28px)/1.12 Anybody,system-ui,sans-serif;margin:6px 0 10px}
 #say{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .done #glass{min-height:150px}
 .done #bar{max-height:64dvh}
@@ -88,7 +90,7 @@ h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
 @media(min-width:900px){
 #app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px!important}
 #bar{grid-column:2;grid-row:1/-1;max-height:none!important;height:100%}
-header,#order{padding-inline:28px}.scrolls{padding:24px 24px 8px}.acts{padding:14px 24px 24px}
+header,#order{padding-inline:28px}.scrolls{padding:24px 24px 8px}.rule{margin-inline:-24px;padding:20px 24px}.acts{padding:14px 24px 24px}
 #shelf{grid-template-columns:repeat(4,1fr);gap:18px 6px}.few #shelf{grid-template-columns:repeat(3,1fr)}.bottle svg{height:74px;width:56px}}
 @media(max-width:480px){.acts{gap:6px}.acts button{padding:0 13px}}
 @media(prefers-reduced-motion:reduce){.bottle svg{transition:none}}
@@ -238,8 +240,8 @@ function drawShelf() {
 
 // ---------- tasting ----------
 const WORD = { '': 'Another', sharp: 'Sharp', dry: 'Dry', sticky: 'Sticky', thin: 'Thin', hot: 'Hot', sharpjuice: 'Sour', bitter: 'Bitter', clash: 'Clash', polite: 'Polite', bare: 'Bare', miss: 'Not it', small: 'Short' };
-function why(j) {
-  const sum = f => S.d.filter(([id]) => !I[id].u && f(I[id])).reduce((t, e) => t + e[1], 0);
+function why(j, d = S.d) {
+  const sum = f => d.filter(([id]) => !I[id].u && f(I[id])).reduce((t, e) => t + e[1], 0);
   const sour = sum(g => g.a > 5), sweet = sum(g => g.s > 15), spirit = sum(g => g.t === 'spirit');
   const has = (v, w) => v ? `${oz(v)} oz of ${w}` : `no ${w}`;
   return {
@@ -263,7 +265,7 @@ function serve() {
   if (pour || !S.d.length) return; const r = round(), j = judge(S.d, r.need);
   S.tries++; S.phase = 'taste';
   if (!S.bar) {
-    const e = S.log[S.i] || (S.log[S.i] = { n: r.n, k: r.k, first: j.score, score: -1 });
+    const e = S.log[S.i] || (S.log[S.i] = { n: r.n, k: r.k, first: j.score, f: j.fault, fd: copy(S.d), score: -1 });
     if (j.score >= e.score) Object.assign(e, { score: j.score, d: copy(S.d), c: blend(S.d) });
     if (S.tries === 1) { if (r.k !== 'fix') mem.lean = [...mem.lean, [pos(j.m.sw, j.m.swLo, j.m.swHi) - .5, pos(j.m.abv, j.m.stLo, j.m.stHi) - .5]].slice(-12); mem.seen = [...mem.seen.filter(x => x !== r.id), r.id].slice(-24); store('quarter-ounce', mem); }
   }
@@ -315,8 +317,11 @@ function drawEnd() {
   $('blend').style.cssText = 'height:0'; $('word').innerHTML = `<div class="tall" style="height:${H}px">${L.map(e => `<div style="height:${Math.max(30, e.score / 100 * H)}px;background:${e.c};color:${inkOn(e.c)}">${e.score}%</div>`).join('')}</div>`;
   const n = mem.lean.length, avg = i => mem.lean.reduce((t, e) => t + e[i], 0) / n, a = avg(0), b = avg(1);
   const lean = [Math.abs(a) > .09 && (a > 0 ? 'sweet' : 'sour or dry'), Math.abs(b) > .09 && (b > 0 ? 'strong' : 'weak')].filter(Boolean);
-  const tip = n < 4 ? 'After another night, this is where you will see which way your pours lean.' : lean.length ? `Over your last ${n} first tries, you lean ${lean.join(' and ')}. ${Math.abs(a) >= Math.abs(b) ? (a > 0 ? 'Next time, pour the sweet a quarter ounce short and taste.' : 'Next time, give the sweet side another quarter ounce.') : (b > 0 ? 'Next time, let the other ingredients take up more of the glass.' : 'Next time, start from 2 oz of spirit and build around it.')}` : `Over your last ${n} first tries, you do not lean sweet, sour, strong or weak. That is a steady hand.`;
+  const { rule, from, times } = ruleFor(L), fj = from && judge(from.fd, (ROUNDS.find(r => r.id === S.ids[L.indexOf(from)]) || {}).need);
+  const clash = fj && from.f === 'clash' && fj.clashes[0];
+  const tip = n < 4 ? 'After another night, this is where you will see which way your pours lean.' : lean.length ? `Over your last ${n} first tries, you lean ${lean.join(' and ')}.` : `Over your last ${n} first tries, you do not lean sweet, sour, strong or weak. That is a steady hand.`;
   $('bar').innerHTML = `<div class="scrolls"><div class="names">${L.map(e => `<span>${e.n}</span>`).join('')}</div>
+  <div class="rule"><p>Tonight's rule</p><h3>${rule}</h3>${from ? `<p>${from.n}, first taste: ${clash ? clash[1] : why(fj, from.fd)}${times > 1 ? ` This rule would have helped ${times} drinks tonight.` : ''}</p>` : ''}</div>
   <h3>${right ? `${right} of ${L.length} were right on the first taste.` : 'None were right on the first taste. That is what the second taste is for.'}</h3><p>${tip}</p>
   ${own && own.score >= 75 ? `<div><p><b>Make this one for real</b></p><p class="recipe">${recipe(own.d)}</p></div>` : ''}</div>
   <div class="acts"><button class="go" id="again">Another night</button>${own && own.score >= 75 ? '<button id="copy">Copy recipe</button>' : ''}</div>`;
