@@ -11,12 +11,16 @@ The screen is the glass. Hold a bottle and the drink rises in layers, and each i
 A night is six drinks:
 
 1. **Fix two.** The ingredients are right and the amounts are wrong.
-2. **Finish two.** Part of the drink is in the glass. Choose what goes with it, and how much.
+2. **Finish two.** Part of the drink is in the glass. You can add more of it but not take it out. Choose what goes with it, and how much.
 3. **Make two.** You get an order and an empty glass.
 
 Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
 
-**Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it.
+The **Menu** has three choices:
+
+- **Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it.
+- **Restart this night** gives you the same six drinks from the top.
+- **New night** gives you six different ones.
 
 ## Run it
 

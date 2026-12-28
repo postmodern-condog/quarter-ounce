@@ -429,6 +429,10 @@ const ROUNDS = [
 // a drink that came back must stay the same drink
 for (const r of ROUNDS) if (r.k === 'fix') { const ids = r.p.map(e => e[0]); r.s = ids; r.need = { all: ids, sour: ids.includes('lemon') || ids.includes('lime') }; }
 
+// You can pour more of what is already in the glass, so it is on the shelf as well.
+const shelfOf = r => r.k === 'finish' ? [...r.p.map(e => e[0]), ...r.s] : r.s;
+const floorOf = r => r.k === 'finish' ? Object.fromEntries(r.p) : {};
+
 const isSpirit = id => I[id].t === 'spirit';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const FR = { 0: '', .25: '¼', .5: '½', .75: '¾' };
@@ -485,10 +489,10 @@ function judge(d, need) {
   return { m, score, fault, miss, notes: notes.sort((a, b) => b[0] - a[0]), clashes };
 }
 // best single change to the glass
-function bestFix(d, shelf, locked, need) {
+function bestFix(d, shelf, floor, need) {
   const now = judge(d, need).score; let best = null;
   const tryIt = (id, dq) => {
-    const cur = (d.find(e => e[0] === id) || [0, 0])[1], q = cur + dq; if (q < 0 || (locked.includes(id) && dq < 0)) return;
+    const cur = (d.find(e => e[0] === id) || [0, 0])[1], q = cur + dq; if (q < 0 || (dq < 0 && q < (floor[id] || 0))) return;
     const n = d.filter(e => e[0] !== id); if (q > 0) n.push([id, q]); if (!n.length || n.reduce((t, e) => t + (I[e[0]].u ? .2 : e[1]), 0) > 4.5) return;
     const s = judge(n, need).score - Math.abs(dq) * .5; if (s > now + 1 && (!best || s > best.s)) best = { id, dq, cur, q, s };
   };
