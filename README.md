@@ -1,0 +1,51 @@
+# Quarter ounce
+
+A small game for getting better at making up cocktails, not just following recipes.
+
+![Four equal layers of mezcal, Aperol, lime and yellow Chartreuse filling the screen, with a shelf of bottles beside them](docs/screenshot.png)
+
+The screen is the glass. Hold a bottle and the drink rises in layers, and each ingredient's name stretches to the size of its pour. Two ounces of rum is huge. A quarter ounce of syrup is a sliver.
+
+## How to play
+
+A night is six drinks:
+
+1. **Fix two.** The ingredients are right and the amounts are wrong.
+2. **Finish two.** Part of the drink is in the glass. Choose what goes with it, and how much.
+3. **Make two.** You get an order and an empty glass.
+
+Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
+
+**Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it.
+
+## Run it
+
+There is nothing to install or build. Open `game/index.html` in a browser.
+
+## How the scoring works
+
+- **Balance** comes from approximate sugar, acid, alcohol and bitterness figures for each ingredient, after ice has diluted the drink. The dilution curves are from Dave Arnold's *Liquid Intelligence*.
+- **Pairing** comes from about 300 hand-written notes on how two ingredients get along. These are opinions. If your tongue disagrees, change them in `game/model.js`.
+
+It covers short drinks only, so no soda, egg white or cream.
+
+## Change it
+
+| File | What is in it |
+| --- | --- |
+| `game/model.js` | Ingredients, pairings, classics, orders and scoring |
+| `game/index.html` | The page, the pouring and the tasting |
+| `game/test.js` | Checks for the scoring |
+
+After changing the model, check that the classics still score well:
+
+```bash
+cd game
+node test.js
+```
+
+To see how many good answers an order has, pass its id from `model.js`:
+
+```bash
+node test.js c12
+```
