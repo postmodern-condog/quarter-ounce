@@ -4,6 +4,7 @@ for(const k in PAIRS)for(const x of k.split('+'))if(!I[x])console.log('BAD ID',k
 if(process.argv[2])console.log=((l)=>(...a)=>globalThis.go&&l(...a))(console.log);
 const show=(d)=>d.map(([i,q])=>amt(i,q)+' '+I[i].f).join(', ');
 console.log('--classics');for(const c of CLASSICS){const r=judge(c.p);console.log(r.score,r.fault||'ok',c.name,'abv',r.m.abv.toFixed(1),'sw',(r.m.sour?Math.exp(r.m.sw):r.m.sw).toFixed(1),'acid',r.m.acid.toFixed(2),'bit',r.m.bitter.toFixed(2))}
+console.log('--grapefruit alone');for(const [n,p,lo,hi] of [['Brown Derby',[['bourbon',2],['grapefruit',1],['honey',.5]],88,100],['Brown Derby, small',[['bourbon',1.5],['grapefruit',1],['honey',.5]],88,100],['Tequila, 1¾ grapefruit',[['tequila',2],['grapefruit',1.75],['agave',.25]],88,100],['No sugar',[['tequila',2],['grapefruit',1]],0,60],['Too much sugar',[['tequila',2],['grapefruit',.75],['agave',.75]],0,60],['Barely any',[['tequila',2],['grapefruit',.5],['agave',.25]],0,75]]){const s=judge(p);console.log(s.score>=lo&&s.score<=hi?'ok ':'BAD',s.score,s.fault||'ok',n)}
 console.log('--fix start');for(const r of ROUNDS.filter(r=>r.k=='fix')){const j=judge(r.p,r.need);const f=bestFix(r.p,r.s,{},r.need);console.log(r.n,j.score,j.fault,f&&`${f.id} ${f.dq} -> ${f.s}`)}
 const only=process.argv[2];if(!only)process.exit();globalThis.go=1;
 const A=[.25,.5,.75,1,1.5,2];

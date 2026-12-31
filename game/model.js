@@ -24,7 +24,7 @@ const I = {
   dryverm:{n:'Dry vermouth',f:'dry vermouth',c:'#ebe19a',k:'tall',t:'vermouth',abv:17.5,s:3,a:.6,b:.3},
   lemon:{n:'Lemon',f:'lemon juice',c:'#ffe044',k:'citrus',t:'juice',s:1.6,a:6},
   lime:{n:'Lime',f:'lime juice',c:'#bfe063',k:'citrus',t:'juice',s:1.6,a:6},
-  grapefruit:{n:'Grapefruit',f:'grapefruit juice',c:'#ff9088',k:'citrus',t:'juice',s:10.4,a:2.4,b:.4},
+  grapefruit:{n:'Grapefruit',f:'grapefruit juice',c:'#ff9088',k:'citrus',t:'juice',s:10.4,a:2.4,b:.4,mild:1},
   pineapple:{n:'Pineapple',f:'pineapple juice',c:'#ffce2b',k:'jar',t:'juice',s:13,a:.8},
   simple:{n:'Simple syrup',f:'simple syrup',c:'#fbf5e8',k:'jar',t:'sweet',s:61.5},
   honey:{n:'Honey syrup',f:'honey syrup',c:'#f2a51f',k:'jar',t:'sweet',s:61},
@@ -359,7 +359,7 @@ const CLASSICS = [
   ['Naked and Famous',[['mezcal',.75],['yellowchar',.75],['aperol',.75],['lime',.75]],'Take the Last Word frame, swap the spirit and one liqueur, and you have invented something.'],
   ['Paper Plane',[['bourbon',.75],['aperol',.75],['amaro',.75],['lemon',.75]],'Bitter liqueurs carry sugar too. Two of them can balance ¾ of lemon with no syrup.'],
   ['Jungle Bird',[['agedrum',1.5],['campari',.75],['pineapple',1.5],['lime',.5],['simple',.25]],'Pineapple brings sugar but almost no acid. It still needs lime, and less syrup than you think.'],
-  ['Hemingway Daiquiri',[['rum',2],['lime',.75],['grapefruit',.5],['maraschino',.5],['simple',.25]],'Grapefruit is a flavor, not a sour. Keep the lime.'],
+  ['Hemingway Daiquiri',[['rum',2],['lime',.75],['grapefruit',.5],['maraschino',.5],['simple',.25]],'Grapefruit is a weak sour. Keep the lime.'],
   ['Elderflower Gin Sour',[['gin',2],['lemon',.75],['elderflower',.75],['simple',.25]],'Elderflower liqueur has about a third of the sugar in syrup. Count it that way.'],
   ['Penicillin, unsmoked',[['bourbon',2],['lemon',.75],['honey',.75],['ginger',2]],'Fresh ginger brings heat but no sugar, so the syrup stays where it was.'],
   ['Old Fashioned',[['bourbon',2],['simple',.25],['aromatic',2]],'With no sour in the glass, ¼ oz of syrup is plenty for 2 oz of spirit.'],
@@ -449,10 +449,13 @@ function measure(d) {
   const has = x => d.some(e => e[0] === x);
   const over = (x, lo, hi, w) => x < lo ? (x - lo) / w : x > hi ? (x - hi) / w : 0;
   if (sour) {
-    m.sw = Math.log(Math.max(.5, (s - 3 * b) / a)); m.swLo = Math.log(6.2); m.swHi = Math.log(11.2);
+    // Grapefruit has under half the acid of lemon or lime, plus sugar of its own. When it does most of the souring, the drink can be sweeter, stronger and less tart. k runs from 0 to 1.
+    const k = clamp(2 * d.reduce((t, [id, q]) => t + (I[id].mild ? I[id].a * q : 0), 0) / a - 1, 0, 1), to = (x, y) => x + (y - x) * k;
+    m.mild = k > 0;
+    m.sw = Math.log(Math.max(.5, (s - 3 * b) / a)); m.swLo = Math.log(6.2); m.swHi = Math.log(to(11.2, 17));
     m.x = over(m.sw, m.swLo, m.swHi, .42);
-    m.stLo = 12.8; m.stHi = 20.8; m.y = over(m.abv, m.stLo, m.stHi, 2.6);
-    m.i = over(m.acid, .62, 1.15, .17);
+    m.stLo = 12.8; m.stHi = to(20.8, 24); m.y = over(m.abv, m.stLo, m.stHi, 2.6);
+    m.i = over(m.acid, to(.62, .44), 1.15, .17);
   } else {
     m.sw = m.sugar - 5 * m.bitter; m.swLo = has('dryverm') ? .1 : 2; m.swHi = has('dryverm') ? 5 : 6; 
     m.x = over(m.sw, m.swLo, m.swHi, 1.9);
@@ -477,7 +480,7 @@ function judge(d, need) {
   if (need) {
     if (need.base && !need.base.some(b => ids.includes(b))) miss = 'The order asked for ' + need.base.map(b => I[b].f).join(' or ') + '.';
     else if (need.sour === false && m.sour) miss = 'The order said no citrus, and this one is a sour.';
-    else if (need.sour === true && !m.sour) miss = 'The order wanted something tart, and there is not enough sour juice in here.';
+    else if (need.sour === true && !m.sour) miss = ids.some(id => I[id].mild) ? 'The order wanted something tart. Grapefruit is a weak sour, so pour more of it or add lemon or lime.' : 'The order wanted something tart, and there is not enough sour juice in here.';
     else if (need.any && !need.any.some(b => ids.includes(b))) miss = 'Nothing in the glass answers the order. Look for ' + need.any.slice(0, 3).map(b => I[b].f).join(', ') + '.';
     else if (need.also && !need.also.some(b => ids.includes(b))) miss = need.alsoMsg || 'That is a straight martini. The order wanted something to soften it.';
   }
@@ -507,13 +510,14 @@ function closest(d) {
 
 // One rule to end the night on. e.f is the fault of the first taste, e.fd is what was in the glass.
 const SOUR_RULE = 'A sour starts at 2 spirit, ¾ sour, ¾ sweet.';
+const MILD_RULE = 'Grapefruit is a weak sour. If it is the only one, pour 1½ to 2 oz and hold the syrup to ¼.';
 const GOOD_RULES = [
   'Keep the numbers and swap one bottle. That is how most new drinks are made.',
   'Split one ingredient into two halves that get along. You get depth without touching the balance.',
   'When a drink is right, change it by a quarter ounce and taste again. That is how you learn where the edges are.'
 ];
 function ruleOf(e) {
-  const sour = measure(e.fd).sour, has = t => e.fd.some(x => I[x[0]].t === t);
+  const { sour, mild } = measure(e.fd), has = t => e.fd.some(x => I[x[0]].t === t);
   const rule = {
     sharp: has('sweet') || !has('liqueur') ? SOUR_RULE : 'Liqueur has under half the sugar of syrup. Against ¾ sour, back it up with about ¼ syrup.',
     sticky: sour && !has('sweet') ? 'Liqueurs add up. Against ¾ sour, stop at about 1½ in all.' : sour ? 'Never pour more syrup than sour. Start them level, at ¾ each.' : 'No citrus? For 2 spirit, start at ¼ syrup or ½ liqueur.',
@@ -528,6 +532,7 @@ function ruleOf(e) {
     small: 'Most drinks come to about 3 oz before ice. Build to that, then adjust.'
   };
   rule.bare = rule.dry;
+  if (mild) rule.sharp = rule.sticky = rule.hot = MILD_RULE;
   return rule[e.f];
 }
 function ruleFor(log) {

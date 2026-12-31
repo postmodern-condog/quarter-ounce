@@ -250,13 +250,13 @@ function drawShelf() {
 const WORD = { '': 'Another', sharp: 'Sharp', dry: 'Dry', sticky: 'Sticky', thin: 'Thin', hot: 'Hot', sharpjuice: 'Sour', bitter: 'Bitter', clash: 'Clash', polite: 'Polite', bare: 'Bare', miss: 'Not it', small: 'Short' };
 function why(j, d = S.d) {
   const sum = f => d.filter(([id]) => !I[id].u && f(I[id])).reduce((t, e) => t + e[1], 0);
-  const sour = sum(g => g.a > 5), sweet = sum(g => g.s > 15), spirit = sum(g => g.t === 'spirit');
-  const has = (v, w) => v ? `${oz(v)} oz of ${w}` : `no ${w}`;
+  const sour = sum(g => g.a > 5), mild = sum(g => g.mild), sweet = sum(g => g.s > 15), spirit = sum(g => g.t === 'spirit');
+  const has = (v, w) => v ? `${oz(v)} oz of ${w}` : `no ${w}`, sugar = sweet ? `${oz(sweet)} oz of sweet` : 'nothing sweet';
   return {
     '': 'Balanced, and the flavors belong together. They want another.',
-    sharp: `Sharp. There is ${has(sour, 'sour juice')} and ${has(sweet, 'anything sweet')} to meet it.`,
-    dry: `Dry and stern. There is ${has(spirit, 'spirit')} and ${has(sweet, 'anything sweet')} to round it off.`,
-    sticky: j.m.sour ? `Sticky. The sweet side (${oz(sweet)} oz) is running over ${oz(sour)} oz of sour.` : 'Sticky. With no citrus to cut it, a little sugar goes a long way.',
+    sharp: mild && !sour ? `Sharp. Grapefruit is a weak sour, but it is still a sour, and there is ${sweet ? 'only ' : ''}${sugar} to meet it.` : `Sharp. There is ${has(sour, 'sour juice')}${mild ? ` plus ${oz(mild)} oz of grapefruit` : ''} and ${sugar} to meet it.`,
+    dry: `Dry and stern. There is ${has(spirit, 'spirit')} and ${sugar} to round it off.`,
+    sticky: j.m.sour && !sour ? (mild ? `Sticky. Grapefruit is a weak sour with sugar of its own, and ${oz(mild)} oz of it cannot cut all this.` : 'Sticky. There is no lemon or lime to cut the sugar.') : j.m.sour ? `Sticky. The sweet side (${oz(sweet)} oz) is running over ${oz(sour)} oz of sour.` : 'Sticky. With no citrus to cut it, a little sugar goes a long way.',
     thin: 'Thin. Once the ice melts in, there is not enough spirit left to taste.',
     hot: j.m.sour ? 'Hot. The spirit is shouting over everything else in the glass.' : 'Hot. Nothing here is softening the alcohol.',
     sharpjuice: 'Sour. The juice is crowding everything else out of the glass.',
