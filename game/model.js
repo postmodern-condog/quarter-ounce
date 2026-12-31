@@ -382,6 +382,27 @@ const CLASSICS = [
   ['Revolver',[['bourbon',2],['coffee',.5],['orangebit',2]],'Treat coffee liqueur like flavored syrup: small pour, big effect.']
 ].map(([name, p, rule]) => ({ name, p, rule }));
 
+// The quick reference. of is the classic whose pours are drawn, so the numbers always match the ones the game scores against.
+const BASICS = {
+  tell: [['Lemon or lime', 'Sour'], ['Vermouth, no bitter liqueur', 'Manhattan or martini'], ['Vermouth and a bitter liqueur', 'Negroni'], ['Lots of bubbles', 'Highball'], ['None of those', 'Old fashioned']],
+  frames: [
+    { n: 'Sour', of: 'Daiquiri', r: '2 spirit, ¾ sour, ¾ sweet', t: 'Sweetening with a liqueur? Pour ¾ of it and add ¼ syrup.', eg: 'Whiskey sour, gimlet, margarita, sidecar' },
+    { n: 'Old fashioned', of: 'Old Fashioned', r: '2 spirit, ¼ syrup, 2 dashes bitters', t: 'Trade the syrup for ½ liqueur and you have a new drink.', eg: 'Sazerac, Monte Carlo' },
+    { n: 'Manhattan and martini', of: 'Manhattan', r: '2 spirit, 1 vermouth, 2 dashes bitters', t: 'A dry martini is the same idea with less vermouth: 2½ gin, ½ dry vermouth.', eg: 'Black Manhattan, Vieux Carré' },
+    { n: 'Negroni', of: 'Negroni', r: '1 spirit, 1 bitter liqueur, 1 sweet vermouth', t: 'Think of it as a bittersweet Manhattan. Whiskey can take 1½.', eg: 'Mezcal Negroni, Boulevardier' },
+    { n: 'Highball', r: '2 spirit, 4 to 6 of something fizzy', t: 'Build it over ice in a tall glass. You cannot pour one here, because this bar has no soda.', eg: 'Gin and tonic, whiskey soda' }
+  ],
+  facts: [
+    ['Same sweetness', '¼ oz syrup, ½ oz liqueur and 1 oz sweet vermouth are about equal.'],
+    ['Syrup', 'Simple syrup here is equal parts sugar and water.'],
+    ['Lemon or lime', 'Brown spirit, lemon. Clear spirit, lime. Break it when you have a reason.'],
+    ['Grapefruit', 'A weak sour. If it is the only one, pour 1½ to 2 oz and hold the syrup to ¼.'],
+    ['Shake or stir', 'Shake anything with juice. Stir the rest.'],
+    ['Size', 'Most drinks come to about 3 oz before ice.'],
+    ['Metric', '¼ oz is 7.5 ml. 1 oz is 30 ml.']
+  ]
+};
+
 const ROUNDS = [
   // fix: the amounts are wrong
   {id:'f1',k:'fix',t:'This daiquiri came back.',n:'Daiquiri',p:[['rum',2],['lime',1],['simple',.25]]},

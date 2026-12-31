@@ -25,7 +25,7 @@ h1{font:800 16px/1 Anybody,system-ui,sans-serif}
 #night li{width:14px;height:22px;position:relative;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
 #night li i{position:absolute;inset:auto 0 0;background:var(--ink)}
 #night li.now{box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 -1px var(--air),0 7px 0 -1px var(--ink);overflow:visible}
-#swap{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#swap,#basics{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 #order{padding-top:6px;padding-bottom:14px}
 h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:balance}
 #how{margin-top:6px;max-width:62ch}
@@ -47,7 +47,7 @@ h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:b
 #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px 6px}
 .bottle{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-weight:600;font-size:14px;line-height:1.15;gap:5px}
 .slides .bottle{touch-action:pan-y}
-#bar:has(.free){max-height:40dvh}
+#bar:has(.free){max-height:40dvh}#bar:has(#ref){max-height:68dvh}
 @media(max-width:560px){.many .bottle{padding-block:4px}.many .bottle svg{height:42px}}
 .bottle span{min-height:2.3em}
 .bottle svg{height:58px;width:44px;transition:transform .15s;transform-origin:50% 40%}
@@ -84,6 +84,13 @@ h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
 .menu button+button{border-top:2px solid var(--counter2)}
 .menu b{display:block;font:800 20px/1.2 Anybody,system-ui,sans-serif}
 .menu span{color:var(--soft)}
+.tell{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:10px 0 0}
+.tell dt{color:var(--soft)}.tell dd{margin:0;font-weight:700}
+.frame{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+.frame>div:first-child div{padding:0 8px;font-size:13px;font-weight:600;line-height:1.2;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.frame.solo{grid-template-columns:1fr}
+.frame h3{font:800 20px/1.15 Anybody,system-ui,sans-serif}.frame p{margin-top:6px}.frame .r{font-weight:700}
+.facts li+li{margin-top:10px}.facts b{display:block}
 .rule{background:#c6b1ec;color:#23102f;padding:16px;margin-inline:-16px}
 .rule h3{font:900 clamp(23px,6vw,28px)/1.12 Anybody,system-ui,sans-serif;margin:6px 0 10px}
 #say{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -96,13 +103,14 @@ h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
 header,#order{padding-inline:28px}.scrolls{padding:24px 24px 8px}.rule{margin-inline:-24px;padding:20px 24px}.acts{padding:14px 24px 24px}
 #shelf{grid-template-columns:repeat(4,1fr);gap:18px 6px}.few #shelf{grid-template-columns:repeat(3,1fr)}.bottle svg{height:74px;width:56px}}
 @media(max-height:660px){#app:has(.many) #how{display:none}}
-@media(max-width:480px){.acts{gap:6px}.acts button{padding:0 13px}}
+@media(max-width:480px){header{gap:10px}#night{gap:3px}#night li{width:11px}.acts{gap:6px}.acts button{padding:0 13px}}
+@media(max-width:899px){#app:has(#ref) #how{display:none}}
 @media(prefers-reduced-motion:reduce){.bottle svg{transition:none}}
 </style>
 </head>
 <body>
 <main id="app">
-<header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="swap"></button></header>
+<header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="basics">Basics</button><button id="swap"></button></header>
 <section id="order"><h2 id="ask"></h2><p id="how"></p></section>
 <section id="glass" aria-label="The glass"><div id="ticks" aria-hidden="true"></div><div id="ghost" aria-hidden="true"></div><div id="stack"></div><div id="stream"></div><div id="blend"></div><div id="word" aria-hidden="true"></div></section>
 <section id="bar" aria-label="The bar"></section>
@@ -279,7 +287,7 @@ function serve() {
   }
   draw(true); say(`${WORD[j.fault]}. ${why(j)} They finished ${j.score} percent.`);
 }
-const strata = d => d.slice().reverse().map(([id, q]) => `<div style="height:${I[id].u ? 20 : q * 76}px;background:${I[id].c};color:${inkOn(I[id].c)}">${amt(id, q).replace(' oz', '')} ${I[id].n.toLowerCase().replace(/campari|aperol|chartreuse|bénédictine|heering/, w => w[0].toUpperCase() + w.slice(1))}</div>`).join('');
+const strata = (d, px = 76) => d.slice().reverse().map(([id, q]) => `<div style="height:${I[id].u ? 20 : q * px}px;background:${I[id].c};color:${inkOn(I[id].c)}">${amt(id, q).replace(' oz', '')} ${I[id].n.toLowerCase().replace(/campari|aperol|chartreuse|bénédictine|heering/, w => w[0].toUpperCase() + w.slice(1))}</div>`).join('');
 function drawNotes() {
   const r = round(), j = judge(S.d, r.need), m = j.m, c = closest(S.d) || (r.k === 'fix' && CLASSICS.find(x => x.name === r.n));
   const cap = s => s[0].toUpperCase() + s.slice(1), notes = [...j.clashes, ...j.notes.filter(p => p[0] > 0 && p[0] !== 2), ...j.notes.filter(p => p[0] === 2)].slice(0, 3);
@@ -342,11 +350,20 @@ function drawEnd() {
 let menu = false;
 function drawMenu() {
   const end = S.phase === 'end', n = S.log.filter(Boolean).length, lose = n && !end ? ` This clears tonight's ${n === 1 ? 'score' : n + ' scores'}.` : '';
-  menu = true; $('swap').textContent = 'Close';
+  menu = 'menu'; $('swap').textContent = 'Close'; $('basics').textContent = 'Basics';
   $('bar').innerHTML = `<div class="scrolls menu"><button id="m-bar"><b>Open bar</b><span>Every bottle and no orders. Tonight waits for you.</span></button>
   <button id="m-same"><b>Restart this night</b><span>The same six drinks from the top.${lose}</span></button>
   <button id="m-new"><b>New night</b><span>Six different drinks.${lose}</span></button></div>`;
   $('m-bar').onclick = openBar; $('m-same').onclick = sameNight; $('m-new').onclick = newNight; $('m-bar').focus({ preventScroll: true });
+}
+function drawBasics() {
+  menu = 'basics'; $('basics').textContent = 'Close'; $('swap').textContent = S.bar ? 'Back to orders' : 'Menu';
+  $('bar').innerHTML = `<div class="scrolls" tabindex="-1" id="ref" style="outline:0"><div><h3>What kind of drink is it?</h3><dl class="tell">${BASICS.tell.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+  ${BASICS.frames.map(f => { const c = CLASSICS.find(x => x.name === f.of); return `<div class="frame${c ? '' : ' solo'}">${c ? `<div aria-hidden="true">${strata(c.p, 64).replace('aromatic ', '')}</div>` : ''}<div><h3>${f.n}</h3><p class="r">${f.r}</p><p>${f.t}</p><p class="cap">${f.eg}</p></div></div>`; }).join('')}
+  <div><h3>Worth remembering</h3><ul class="facts" style="margin-top:10px">${BASICS.facts.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul></div></div>
+  <div class="acts"><button class="go" id="shut">Back to the drink</button></div>`;
+  if (S.phase === 'end') $('shut').textContent = 'Back to the night';
+  $('shut').onclick = () => draw(); $('ref').focus({ preventScroll: true });
 }
 const HOW = {
   fix: 'The ingredients are right and the amounts are wrong. Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take ¼ oz out.',
@@ -360,7 +377,7 @@ function draw(animate) {
   $('app').classList.toggle('done', S.phase !== 'mix');
   $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : HOW[r.k]; $('how').hidden = S.phase === 'taste';
   $('night').innerHTML = S.bar ? '' : S.ids.map((_, i) => `<li class="${i === S.i && !end ? 'now' : ''}" aria-label="Drink ${i + 1}${S.log[i] ? ', ' + S.log[i].score + '% finished' : ''}"><i style="height:${S.log[i] ? S.log[i].score : 0}%"></i></li>`).join('');
-  $('swap').textContent = S.bar ? 'Back to orders' : 'Menu';
+  $('swap').textContent = S.bar ? 'Back to orders' : 'Menu'; $('basics').textContent = 'Basics';
   run++; if (S.phase === 'mix') { $('word').innerHTML = ''; $('blend').style.cssText = 'height:0'; drawShelf(); drawGlass(); }
   else if (end) { drawGlass(); drawEnd(); } else { drawNotes(); drawGlass(); drain(animate); }
   persist();
@@ -372,8 +389,9 @@ function openBar() {
 $('swap').onclick = () => {
   if (pour) return;
   if (S.bar) { const mine = copy({ ...S, bar: null }); S = S.bar; S.tab = mine; draw(); }
-  else if (menu) draw(); else drawMenu();
+  else if (menu === 'menu') draw(); else drawMenu();
 };
+$('basics').onclick = () => { if (!pour) menu === 'basics' ? draw() : drawBasics(); };
 const ro = new ResizeObserver(() => { if (!S || pour) return; if (S.phase === 'mix') { drawGlass(); slides(); } else if (S.phase === 'taste') drain(); else drawEnd(); }); 
 const boot = data => {
   const old = data && data.S || load('quarter-ounce-now', null);

@@ -16,6 +16,8 @@ A night is six drinks:
 
 Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
 
+**Basics** is a quick reference: how to tell what kind of drink you are making, the starting ratio for each kind, and a few facts worth remembering.
+
 The **Menu** has three choices:
 
 - **Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it.
@@ -37,7 +39,7 @@ It covers short drinks only, so no soda, egg white or cream.
 
 | File | What is in it |
 | --- | --- |
-| `game/model.js` | Ingredients, pairings, classics, orders and scoring |
+| `game/model.js` | Ingredients, pairings, classics, orders, the basics page and scoring |
 | `game/index.html` | The page, the pouring and the tasting |
 | `game/test.js` | Checks for the scoring |
 
