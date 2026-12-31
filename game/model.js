@@ -441,9 +441,10 @@ const amt = (id, v) => I[id].u ? v + ' ' + I[id].u[v === 1 ? 0 : 1] : oz(v) + ' 
 
 // Sugar, acid and alcohol after ice. The dilution curves are Dave Arnold's, from Liquid Intelligence.
 function measure(d) {
-  let v = 0, al = 0, s = 0, a = 0, b = 0;
-  for (const [id, q] of d) { const g = I[id]; b += (g.b || 0) * q; if (g.u) { v += .02 * q; continue; } v += q; al += (g.abv || 0) / 100 * q; s += (g.s || 0) * q; a += (g.a || 0) * q; }
-  const p = v ? al / v : 0, sour = a >= 1.2;
+  let v = 0, al = 0, s = 0, a = 0, b = 0, juice = 0;
+  for (const [id, q] of d) { const g = I[id]; b += (g.b || 0) * q; if (g.u) { v += .02 * q; continue; } v += q; al += (g.abv || 0) / 100 * q; s += (g.s || 0) * q; a += (g.a || 0) * q; if (g.t === 'juice') juice += g.a * q; }
+  // Only juice makes a sour. Vermouth has a little acid too, but a big pour of it is still a stirred drink.
+  const p = v ? al / v : 0, sour = juice >= 1.2;
   const dil = sour ? -1.567 * p * p + 1.742 * p + .203 : -1.21 * p * p + 1.246 * p + .145;
   const V = v * (1 + dil) || 1, m = { v, sour, abv: al / V * 100, sugar: s / V, acid: a / V, bitter: b / V };
   const has = x => d.some(e => e[0] === x);
