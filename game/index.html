@@ -39,6 +39,7 @@ h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:b
 .layer b{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:16px;line-height:1;white-space:nowrap}
 .layer:not(:disabled):hover::after{content:'';position:absolute;inset:0;background:#fff;opacity:.16}
 #stream{position:absolute;top:0;left:50%;width:14px;margin-left:-7px;display:none}
+#how:empty{display:none}
 #word,#ghost{position:absolute;inset:0 0 auto}
 #blend{position:absolute;inset:auto 0 0}
 #order,#glass{margin-top:-1px}
@@ -170,12 +171,10 @@ const SHAPES = {
 const art = id => `<svg class="${lum(I[id].c) < .06 ? 'dim' : ''}" viewBox="0 0 44 66" aria-hidden="true">${SHAPES[I[id].k](I[id].c)}</svg>`;
 
 // ---------- state ----------
-const pick = (k, n, got = []) => { const all = ROUNDS.filter(r => r.k === k && !got.includes(r.id)), fresh = all.filter(r => !mem.seen.includes(r.id)); const o = (fresh.length >= n ? fresh : all).sort(() => Math.random() - .5); return o.slice(0, n).map(r => r.id); };
 const round = () => S.bar ? { k: 'bar', t: 'Make anything.', n: 'My drink', s: Object.keys(I) } : ROUNDS.find(r => r.id === S.ids[S.i]);
 const copy = v => JSON.parse(JSON.stringify(v));
 function newNight() {
-  const old = S ? S.ids : [], first = !mem.seen.length && !old.length, fix = first ? ['f1', ...pick('fix', 1, ['f1'])] : pick('fix', 2, old);
-  S = { ids: [...fix, ...pick('finish', 2, old), ...pick('make', 2, old)], i: 0, log: [], bar: null, tab: S && S.tab }; setup();
+  S = { ids: dealNight(mem.seen, S ? S.ids : []), i: 0, log: [], bar: null, tab: S && S.tab }; setup();
 }
 function sameNight() { S = { ids: S.ids, i: 0, log: [], bar: null, tab: S.tab }; setup(); }
 function setup() { leaveHome(); const r = round(); S.d = copy(r.p || []); S.past = []; S.tries = 0; S.phase = 'mix'; draw(); }
@@ -294,7 +293,7 @@ function serve() {
   if (!S.bar) {
     const e = S.log[S.i] || (S.log[S.i] = { n: r.n, k: r.k, first: j.score, f: j.fault, fd: copy(S.d), score: -1 });
     if (j.score >= e.score) Object.assign(e, { score: j.score, d: copy(S.d), c: blend(S.d) });
-    if (S.tries === 1) { if (r.k !== 'fix') mem.lean = [...mem.lean, [pos(j.m.sw, j.m.swLo, j.m.swHi) - .5, pos(j.m.abv, j.m.stLo, j.m.stHi) - .5]].slice(-12); mem.seen = [...mem.seen.filter(x => x !== r.id), r.id].slice(-24); store('quarter-ounce', mem); }
+    if (S.tries === 1) { if (r.k !== 'fix') mem.lean = [...mem.lean, [pos(j.m.sw, j.m.swLo, j.m.swHi) - .5, pos(j.m.abv, j.m.stLo, j.m.stHi) - .5]].slice(-12); mem.seen = [...mem.seen.filter(x => x !== r.id), r.id].slice(-ROUNDS.length); store('quarter-ounce', mem); }
   }
   draw(true); say(`${WORD[j.fault]}. ${why(j)} They finished ${j.score} percent.`);
 }

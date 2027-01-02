@@ -370,6 +370,7 @@ const CLASSICS = [
   ['Negroni',[['gin',1],['campari',1],['sweetverm',1]],'Equal parts holds because strong, bitter and sweet each get one vote.'],
   ['Mezcal Negroni',[['mezcal',1],['campari',1],['sweetverm',1]],'If the frame is sturdy, you can swap the spirit and keep the numbers.'],
   ['Boulevardier',[['bourbon',1.5],['campari',1],['sweetverm',1]],'A richer spirit can take a bigger share.'],
+  ['Old Pal',[['rye',1.5],['campari',.75],['dryverm',.75]],'Dry vermouth makes a Negroni leaner, so hold the bitter back and let the spirit lead.'],
   ['Red Hook',[['rye',2],['sweetverm',.5],['maraschino',.25]],'Maraschino is loud. A quarter ounce changes the whole drink.'],
   ['Greenpoint',[['rye',2],['yellowchar',.5],['sweetverm',.5],['aromatic',1]],'Split one modifier into two halves and you get depth for free.'],
   ['Bijou',[['gin',1.5],['chartreuse',.75],['sweetverm',.75],['orangebit',1]],'Strong liqueurs can share the vermouth slot.'],
@@ -403,52 +404,87 @@ const BASICS = {
   ]
 };
 
+// g is the kind of drink: sour, old (fashioned), manhattan (or martini) or negroni. dealNight uses it to mix up the night.
 const ROUNDS = [
   // fix: the amounts are wrong
-  {id:'f1',k:'fix',t:'This daiquiri came back.',n:'Daiquiri',p:[['rum',2],['lime',1],['simple',.25]]},
-  {id:'f2',k:'fix',t:'This Manhattan came back.',n:'Manhattan',p:[['rye',3],['sweetverm',.25],['aromatic',2]]},
-  {id:'f3',k:'fix',t:'This old fashioned came back.',n:'Old Fashioned',p:[['bourbon',2],['simple',.75],['aromatic',2]]},
-  {id:'f4',k:'fix',t:'This margarita came back.',n:'Margarita',p:[['tequila',1.5],['orange',.75],['lime',1.25],['agave',.25]]},
-  {id:'f5',k:'fix',t:'This whiskey sour came back.',n:'Whiskey Sour',p:[['bourbon',1.5],['lemon',.5],['simple',1.25]]},
-  {id:'f6',k:'fix',t:'This Negroni came back.',n:'Negroni',p:[['gin',.75],['campari',2],['sweetverm',.5]]},
-  {id:'f7',k:'fix',t:'This Last Word came back.',n:'Last Word',p:[['gin',.75],['chartreuse',.75],['maraschino',1.75],['lime',.75]]},
-  {id:'f8',k:'fix',t:"This Bee's Knees came back.",n:"Bee's Knees",p:[['gin',3],['lemon',.5],['honey',.25]]},
-  {id:'f9',k:'fix',t:'This gimlet came back.',n:'Gimlet',p:[['gin',1],['lime',1.25],['simple',1.25]]},
-  {id:'f10',k:'fix',t:'This Vieux Carré came back.',n:'Vieux Carré',p:[['rye',.75],['cognac',.75],['sweetverm',1],['benedictine',1.25],['aromatic',2]]},
-  {id:'f11',k:'fix',t:'This Alaska came back.',n:'Alaska',p:[['gin',1.75],['yellowchar',1.5],['orangebit',1]]},
-  {id:'f12',k:'fix',t:'This Naked and Famous came back.',n:'Naked and Famous',p:[['mezcal',.75],['yellowchar',.5],['aperol',.5],['lime',1.25]]},
+  {id:'f1',k:'fix',g:'sour',t:'This daiquiri came back.',n:'Daiquiri',p:[['rum',2],['lime',1],['simple',.25]]},
+  {id:'f2',k:'fix',g:'manhattan',t:'This Manhattan came back.',n:'Manhattan',p:[['rye',3],['sweetverm',.25],['aromatic',2]]},
+  {id:'f3',k:'fix',g:'old',t:'This old fashioned came back.',n:'Old Fashioned',p:[['bourbon',2],['simple',.75],['aromatic',2]]},
+  {id:'f4',k:'fix',g:'sour',t:'This margarita came back.',n:'Margarita',p:[['tequila',1.5],['orange',.75],['lime',1.25],['agave',.25]]},
+  {id:'f5',k:'fix',g:'sour',t:'This whiskey sour came back.',n:'Whiskey Sour',p:[['bourbon',1.5],['lemon',.5],['simple',1.25]]},
+  {id:'f6',k:'fix',g:'negroni',t:'This Negroni came back.',n:'Negroni',p:[['gin',.75],['campari',2],['sweetverm',.5]]},
+  {id:'f7',k:'fix',g:'sour',t:'This Last Word came back.',n:'Last Word',p:[['gin',.75],['chartreuse',.75],['maraschino',1.75],['lime',.75]]},
+  {id:'f8',k:'fix',g:'sour',t:"This Bee's Knees came back.",n:"Bee's Knees",p:[['gin',3],['lemon',.5],['honey',.25]]},
+  {id:'f9',k:'fix',g:'sour',t:'This gimlet came back.',n:'Gimlet',p:[['gin',1],['lime',1.25],['simple',1.25]]},
+  {id:'f10',k:'fix',g:'manhattan',t:'This Vieux Carré came back.',n:'Vieux Carré',p:[['rye',.75],['cognac',.75],['sweetverm',1],['benedictine',1.25],['aromatic',2]]},
+  {id:'f11',k:'fix',g:'manhattan',t:'This Alaska came back.',n:'Alaska',p:[['gin',1.75],['yellowchar',1.5],['orangebit',1]]},
+  {id:'f12',k:'fix',g:'sour',t:'This Naked and Famous came back.',n:'Naked and Famous',p:[['mezcal',.75],['yellowchar',.5],['aperol',.5],['lime',1.25]]},
+  {id:'f13',k:'fix',g:'old',t:'This Monte Carlo came back.',n:'Monte Carlo',p:[['rye',1.5],['benedictine',1.75],['aromatic',2]]},
+  {id:'f14',k:'fix',g:'old',t:'This Sazerac came back.',n:'Sazerac',p:[['rye',1],['simple',.5],['aromatic',3],['absinthe',1]]},
+  {id:'f15',k:'fix',g:'old',t:'This Revolver came back.',n:'Revolver',p:[['bourbon',1.5],['coffee',1.25],['orangebit',2]]},
+  {id:'f16',k:'fix',g:'manhattan',t:'This Remember the Maine came back.',n:'Remember the Maine',p:[['rye',1.5],['sweetverm',.5],['heering',1],['absinthe',1]]},
+  {id:'f17',k:'fix',g:'negroni',t:'This Boulevardier came back.',n:'Boulevardier',p:[['bourbon',.75],['campari',2],['sweetverm',.75]]},
+  {id:'f18',k:'fix',g:'negroni',t:'This mezcal Negroni came back.',n:'Mezcal Negroni',p:[['mezcal',.5],['campari',.5],['sweetverm',2.25]]},
+  {id:'f19',k:'fix',g:'negroni',t:'This Old Pal came back.',n:'Old Pal',p:[['rye',.75],['campari',1.75],['dryverm',.5]]},
   // finish: something is missing
-  {id:'c1',k:'finish',t:'Rum and lime are in. Finish it.',n:'Rum and lime',p:[['rum',2],['lime',.75]],s:['simple','honey','sweetverm','mint','coffee','maraschino','grenadine','aromatic']},
-  {id:'c2',k:'finish',t:'Rye and bitters are in. Finish it.',n:'Rye and bitters',p:[['rye',2],['aromatic',2]],s:['sweetverm','lime','simple','cucumber','amaro','elderflower','maraschino','pineapple']},
-  {id:'c3',k:'finish',t:'Gin and lemon are in. Finish it.',n:'Gin and lemon',p:[['gin',2],['lemon',.75]],s:['honey','coffee','elderflower','simple','sweetverm','basil','amaro','cucumber']},
-  {id:'c4',k:'finish',t:'Tequila and lime are in. Finish it.',n:'Tequila and lime',p:[['tequila',2],['lime',.75]],s:['orange','agave','sweetverm','coffee','cucumber','grapefruit','elderflower','ginger']},
-  {id:'c5',k:'finish',t:'Mezcal and Campari are in. Finish it.',n:'Mezcal and Campari',p:[['mezcal',1],['campari',1]],s:['sweetverm','lemon','elderflower','dryverm','coffee','cucumber','simple','aromatic']},
-  {id:'c6',k:'finish',t:'Gin, lime and maraschino are in. Finish it.',n:'Gin, lime, maraschino',p:[['gin',.75],['lime',.75],['maraschino',.75]],s:['chartreuse','sweetverm','coffee','amaro','simple','honey','mint','dryverm']},
-  {id:'c7',k:'finish',t:'Two ounces of bourbon. Finish it without citrus.',n:'Bourbon without citrus',p:[['bourbon',2]],s:['aromatic','simple','cucumber','sweetverm','honey','coffee','orangebit','elderflower'],need:{sour:false}},
-  {id:'c8',k:'finish',t:'Cognac and lemon are in. Finish it.',n:'Cognac and lemon',p:[['cognac',2],['lemon',.75]],s:['orange','simple','coffee','honey','cucumber','sweetverm','chartreuse','aromatic']},
-  {id:'c9',k:'finish',t:'Bourbon, Aperol and lemon are in. Finish it.',n:'Bourbon, Aperol, lemon',p:[['bourbon',.75],['aperol',.75],['lemon',.75]],s:['amaro','coffee','dryverm','cucumber','honey','elderflower','lime','mint']},
-  {id:'c10',k:'finish',t:'Aged rum, pineapple and Campari are in. Finish it.',n:'Rum, pineapple, Campari',p:[['agedrum',1.5],['pineapple',1.5],['campari',.75]],s:['lime','simple','coffee','elderflower','sweetverm','cucumber','ginger','dryverm']},
-  {id:'c11',k:'finish',t:'Rye and Bénédictine are in. Finish it.',n:'Rye and Bénédictine',p:[['rye',2],['benedictine',.25]],s:['aromatic','sweetverm','lime','elderflower','cucumber','heering','absinthe','simple']},
-  {id:'c12',k:'finish',t:'Mezcal, Aperol and lime are in. Finish it.',n:'Mezcal, Aperol, lime',p:[['mezcal',.75],['aperol',.75],['lime',.75]],s:['yellowchar','chocbit','sweetverm','benedictine','coffee','agave','heering','elderflower']},
-  {id:'c13',k:'finish',t:'Gin and yellow Chartreuse. Finish it without citrus.',n:'Gin and yellow Chartreuse',p:[['gin',2],['yellowchar',.25]],s:['orangebit','dryverm','lemon','coffee','chocbit','sweetverm','absinthe','heering'],need:{sour:false}},
-  {id:'c14',k:'finish',t:'Bourbon and Cherry Heering are in. Finish it.',n:'Bourbon and cherry',p:[['bourbon',2],['heering',.25]],s:['chocbit','sweetverm','cucumber','lemon','elderflower','aromatic','simple','lime']},
+  {id:'c1',k:'finish',g:'sour',t:'Rum and lime are in. Finish it.',n:'Rum and lime',p:[['rum',2],['lime',.75]],s:['simple','honey','sweetverm','mint','coffee','maraschino','grenadine','aromatic']},
+  {id:'c2',k:'finish',g:'manhattan',t:'Rye and bitters are in. Finish it.',n:'Rye and bitters',p:[['rye',2],['aromatic',2]],s:['sweetverm','benedictine','simple','cucumber','amaro','elderflower','maraschino','dryverm']},
+  {id:'c3',k:'finish',g:'sour',t:'Gin and lemon are in. Finish it.',n:'Gin and lemon',p:[['gin',2],['lemon',.75]],s:['honey','coffee','elderflower','simple','sweetverm','basil','amaro','cucumber']},
+  {id:'c4',k:'finish',g:'sour',t:'Tequila and lime are in. Finish it.',n:'Tequila and lime',p:[['tequila',2],['lime',.75]],s:['orange','agave','sweetverm','coffee','cucumber','grapefruit','elderflower','ginger']},
+  {id:'c5',k:'finish',g:'negroni',t:'Mezcal and Campari are in. Finish it.',n:'Mezcal and Campari',p:[['mezcal',1],['campari',1]],s:['sweetverm','agave','elderflower','dryverm','coffee','cucumber','simple','aromatic']},
+  {id:'c6',k:'finish',g:'sour',t:'Gin, lime and maraschino are in. Finish it.',n:'Gin, lime, maraschino',p:[['gin',.75],['lime',.75],['maraschino',.75]],s:['chartreuse','sweetverm','coffee','amaro','simple','honey','mint','dryverm']},
+  {id:'c7',k:'finish',g:'old',t:'Two ounces of bourbon. Finish it without citrus.',n:'Bourbon without citrus',p:[['bourbon',2]],s:['aromatic','simple','cucumber','sweetverm','honey','coffee','orangebit','elderflower'],need:{sour:false}},
+  {id:'c8',k:'finish',g:'sour',t:'Cognac and lemon are in. Finish it.',n:'Cognac and lemon',p:[['cognac',2],['lemon',.75]],s:['orange','simple','coffee','honey','cucumber','sweetverm','chartreuse','aromatic']},
+  {id:'c9',k:'finish',g:'sour',t:'Bourbon, Aperol and lemon are in. Finish it.',n:'Bourbon, Aperol, lemon',p:[['bourbon',.75],['aperol',.75],['lemon',.75]],s:['amaro','coffee','dryverm','cucumber','honey','elderflower','lime','mint']},
+  {id:'c10',k:'finish',g:'sour',t:'Aged rum, pineapple and Campari are in. Finish it.',n:'Rum, pineapple, Campari',p:[['agedrum',1.5],['pineapple',1.5],['campari',.75]],s:['lime','simple','coffee','elderflower','sweetverm','cucumber','ginger','dryverm']},
+  {id:'c11',k:'finish',g:'old',t:'Rye and Bénédictine are in. Finish it.',n:'Rye and Bénédictine',p:[['rye',2],['benedictine',.25]],s:['aromatic','sweetverm','coffee','elderflower','cucumber','heering','absinthe','simple']},
+  {id:'c12',k:'finish',g:'sour',t:'Mezcal, Aperol and lime are in. Finish it.',n:'Mezcal, Aperol, lime',p:[['mezcal',.75],['aperol',.75],['lime',.75]],s:['yellowchar','chocbit','sweetverm','benedictine','coffee','agave','heering','elderflower']},
+  {id:'c13',k:'finish',g:'manhattan',t:'Gin and yellow Chartreuse. Finish it without citrus.',n:'Gin and yellow Chartreuse',p:[['gin',2],['yellowchar',.25]],s:['orangebit','dryverm','lemon','coffee','chocbit','sweetverm','absinthe','heering'],need:{sour:false}},
+  {id:'c14',k:'finish',g:'old',t:'Bourbon and Cherry Heering are in. Finish it.',n:'Bourbon and cherry',p:[['bourbon',2],['heering',.25]],s:['chocbit','sweetverm','cucumber','coffee','elderflower','aromatic','simple','orangebit']},
+  {id:'c15',k:'finish',g:'old',t:'Aged rum and chocolate bitters are in. Finish it.',n:'Rum and chocolate',p:[['agedrum',2],['chocbit',1]],s:['simple','coffee','benedictine','orange','heering','cucumber','elderflower','aromatic']},
+  {id:'c16',k:'finish',g:'manhattan',t:'Cognac and sweet vermouth are in. Finish it.',n:'Cognac and vermouth',p:[['cognac',1.5],['sweetverm',.75]],s:['rye','aromatic','benedictine','cherrybit','cucumber','elderflower','maraschino','coffee']},
+  {id:'c17',k:'finish',g:'manhattan',t:'Gin and dry vermouth are in. Finish it.',n:'Gin and dry vermouth',p:[['gin',2],['dryverm',.5]],s:['orangebit','elderflower','absinthe','maraschino','coffee','chocbit','benedictine','sweetverm']},
+  {id:'c18',k:'finish',g:'negroni',t:'Campari and sweet vermouth are in. Pick the spirit.',n:'Campari and vermouth',p:[['campari',1],['sweetverm',1]],s:['gin','mezcal','bourbon','agedrum','vodka','coffee','cucumber','simple']},
+  {id:'c19',k:'finish',g:'negroni',t:'Rye and Campari are in. Finish it.',n:'Rye and Campari',p:[['rye',1.5],['campari',.75]],s:['dryverm','sweetverm','cucumber','elderflower','heering','simple','chocbit','aromatic']},
+  {id:'c20',k:'finish',g:'negroni',t:'Bourbon and amaro are in. Finish it.',n:'Bourbon and amaro',p:[['bourbon',1.5],['amaro',.75]],s:['sweetverm','aperol','campari','cucumber','elderflower','cherrybit','honey','dryverm']},
   // make: an order and an empty glass. h says in plain words what need checks, so change them together.
-  {id:'m1',k:'make',t:'Gin, tart and floral.',h:'Use gin, enough lemon or lime to make it tart, and something floral.',n:'Tart, floral gin',need:{base:['gin'],any:['elderflower','honey'],sour:true},s:['gin','lemon','lime','elderflower','simple','honey','cucumber','coffee','campari','sweetverm']},
-  {id:'m2',k:'make',t:'Bitter mezcal, without citrus.',h:'Use mezcal, and Campari or amaro for the bitterness.',n:'Bitter mezcal',need:{base:['mezcal'],any:['campari','amaro'],sour:false},s:['mezcal','campari','sweetverm','amaro','aromatic','lime','elderflower','simple','coffee','agave']},
-  {id:'m3',k:'make',t:'Aged rum, bright and tropical.',h:'Use aged rum, pineapple, and enough lime to make it tart.',n:'Tropical rum',need:{base:['agedrum'],any:['pineapple'],sour:true},s:['agedrum','pineapple','lime','simple','campari','ginger','sweetverm','coffee','elderflower','honey']},
-  {id:'m4',k:'make',t:'A whiskey sour, but not the usual one.',h:'Use bourbon or rye, enough lemon or lime to make it sour, and honey, ginger, mint or a liqueur.',n:'Unusual whiskey sour',need:{base:['bourbon','rye'],any:['honey','ginger','aperol','amaro','mint','elderflower','chartreuse'],sour:true},s:['bourbon','rye','lemon','lime','honey','simple','ginger','aperol','amaro','mint','elderflower','cucumber']},
-  {id:'m5',k:'make',t:'Something dark for after dinner.',h:'Use a dark spirit, and coffee liqueur or amaro.',n:'After dinner',need:{base:['agedrum','bourbon','rye','cognac'],any:['coffee','amaro'],sour:false},s:['cognac','agedrum','rye','coffee','amaro','orangebit','aromatic','chocbit','heering','lemon','elderflower','simple']},
-  {id:'m6',k:'make',t:'Tequila, sour and a little bitter.',h:'Use tequila, enough lime or grapefruit to make it sour, and grapefruit, Campari or Aperol for the bitterness.',n:'Sour, bitter tequila',need:{base:['tequila'],any:['grapefruit','campari','aperol'],sour:true},s:['tequila','lime','grapefruit','campari','aperol','agave','sweetverm','coffee','cucumber','orange']},
-  {id:'m7',k:'make',t:'Vodka that tastes like a garden.',h:'Use vodka, enough lemon or lime to make it tart, and something green or floral.',n:'Garden vodka',need:{base:['vodka'],any:['cucumber','basil','mint','elderflower'],sour:true},s:['vodka','lemon','lime','simple','elderflower','cucumber','basil','mint','coffee','amaro']},
-  {id:'m8',k:'make',t:'Like a martini, but softer.',h:'Use gin or vodka, dry vermouth, and a fruit or floral liqueur.',n:'Soft martini',need:{base:['gin','vodka'],any:['dryverm'],also:['elderflower','maraschino','orange','chartreuse'],sour:false},s:['gin','vodka','dryverm','elderflower','maraschino','orangebit','orange','lemon','coffee','amaro']},
-  {id:'m9',k:'make',t:'Rye, full of herbs, without citrus.',h:'Use rye and an herbal liqueur.',n:'Herbal rye',need:{base:['rye'],any:['chartreuse','yellowchar','benedictine','amaro'],sour:false},s:['rye','chartreuse','yellowchar','benedictine','amaro','sweetverm','aromatic','maraschino','lime','cucumber','elderflower','simple']},
-  {id:'m10',k:'make',t:'Cherry and chocolate, without citrus.',h:'Use any spirit on the shelf, something cherry, and chocolate bitters.',n:'Cherry and chocolate',need:{base:['bourbon','rye','agedrum','cognac','mezcal'],any:['heering','cherrybit'],also:['chocbit'],alsoMsg:'The cherry is there. The order wanted chocolate too.',sour:false},s:['bourbon','agedrum','cognac','heering','cherrybit','chocbit','sweetverm','coffee','lemon','elderflower','simple','cucumber']},
-  {id:'m11',k:'make',t:'Strong, stirred, with a whiff of absinthe.',h:'Use rye, cognac or gin, and some absinthe.',n:'A whiff of absinthe',need:{base:['rye','cognac','gin'],any:['absinthe'],sour:false},s:['rye','cognac','gin','absinthe','aromatic','simple','benedictine','dryverm','sweetverm','lemon','coffee','elderflower']},
-  {id:'m12',k:'make',t:'Tequila or mezcal, sour, with honeyed herbs.',h:'Use tequila or mezcal, enough lemon or lime to make it sour, and a honeyed herbal liqueur.',n:'Honeyed agave sour',need:{base:['tequila','mezcal'],any:['yellowchar','benedictine'],sour:true},s:['tequila','mezcal','lime','lemon','yellowchar','benedictine','aperol','agave','pineapple','coffee','sweetverm','chocbit']}
+  {id:'m1',k:'make',g:'sour',t:'Gin, tart and floral.',h:'Use gin, enough lemon or lime to make it tart, and something floral.',n:'Tart, floral gin',need:{base:['gin'],any:['elderflower','honey'],sour:true},s:['gin','lemon','lime','elderflower','simple','honey','cucumber','coffee','campari','sweetverm']},
+  {id:'m2',k:'make',g:'negroni',t:'Bitter mezcal, without citrus.',h:'Use mezcal, and Campari or amaro for the bitterness.',n:'Bitter mezcal',need:{base:['mezcal'],any:['campari','amaro'],sour:false},s:['mezcal','campari','sweetverm','amaro','aromatic','lime','elderflower','simple','coffee','agave']},
+  {id:'m3',k:'make',g:'sour',t:'Aged rum, bright and tropical.',h:'Use aged rum, pineapple, and enough lime to make it tart.',n:'Tropical rum',need:{base:['agedrum'],any:['pineapple'],sour:true},s:['agedrum','pineapple','lime','simple','campari','ginger','sweetverm','coffee','elderflower','honey']},
+  {id:'m4',k:'make',g:'sour',t:'A whiskey sour, but not the usual one.',h:'Use bourbon or rye, enough lemon or lime to make it sour, and honey, ginger, mint or a liqueur.',n:'Unusual whiskey sour',need:{base:['bourbon','rye'],any:['honey','ginger','aperol','amaro','mint','elderflower','chartreuse'],sour:true},s:['bourbon','rye','lemon','lime','honey','simple','ginger','aperol','amaro','mint','elderflower','cucumber']},
+  {id:'m5',k:'make',g:'old',t:'Something dark for after dinner.',h:'Use a dark spirit, and coffee liqueur or amaro.',n:'After dinner',need:{base:['agedrum','bourbon','rye','cognac'],any:['coffee','amaro'],sour:false},s:['cognac','agedrum','rye','coffee','amaro','orangebit','aromatic','chocbit','heering','lemon','elderflower','simple']},
+  {id:'m6',k:'make',g:'sour',t:'Tequila, sour and a little bitter.',h:'Use tequila, enough lime or grapefruit to make it sour, and grapefruit, Campari or Aperol for the bitterness.',n:'Sour, bitter tequila',need:{base:['tequila'],any:['grapefruit','campari','aperol'],sour:true},s:['tequila','lime','grapefruit','campari','aperol','agave','sweetverm','coffee','cucumber','orange']},
+  {id:'m7',k:'make',g:'sour',t:'Vodka that tastes like a garden.',h:'Use vodka, enough lemon or lime to make it tart, and something green or floral.',n:'Garden vodka',need:{base:['vodka'],any:['cucumber','basil','mint','elderflower'],sour:true},s:['vodka','lemon','lime','simple','elderflower','cucumber','basil','mint','coffee','amaro']},
+  {id:'m8',k:'make',g:'manhattan',t:'Like a martini, but softer.',h:'Use gin or vodka, dry vermouth, and a fruit or floral liqueur.',n:'Soft martini',need:{base:['gin','vodka'],any:['dryverm'],also:['elderflower','maraschino','orange','chartreuse'],sour:false},s:['gin','vodka','dryverm','elderflower','maraschino','orangebit','orange','lemon','coffee','amaro']},
+  {id:'m9',k:'make',g:'manhattan',t:'Rye, full of herbs, without citrus.',h:'Use rye and an herbal liqueur.',n:'Herbal rye',need:{base:['rye'],any:['chartreuse','yellowchar','benedictine','amaro'],sour:false},s:['rye','chartreuse','yellowchar','benedictine','amaro','sweetverm','aromatic','maraschino','lime','cucumber','elderflower','simple']},
+  {id:'m10',k:'make',g:'old',t:'Cherry and chocolate, without citrus.',h:'Use any spirit on the shelf, something cherry, and chocolate bitters.',n:'Cherry and chocolate',need:{base:['bourbon','rye','agedrum','cognac','mezcal'],any:['heering','cherrybit'],also:['chocbit'],alsoMsg:'The cherry is there. The order wanted chocolate too.',sour:false},s:['bourbon','agedrum','cognac','heering','cherrybit','chocbit','sweetverm','coffee','lemon','elderflower','simple','cucumber']},
+  {id:'m11',k:'make',g:'old',t:'Strong, stirred, with a whiff of absinthe.',h:'Use rye, cognac or gin, and some absinthe.',n:'A whiff of absinthe',need:{base:['rye','cognac','gin'],any:['absinthe'],sour:false},s:['rye','cognac','gin','absinthe','aromatic','simple','benedictine','dryverm','sweetverm','lemon','coffee','elderflower']},
+  {id:'m12',k:'make',g:'sour',t:'Tequila or mezcal, sour, with honeyed herbs.',h:'Use tequila or mezcal, enough lemon or lime to make it sour, and a honeyed herbal liqueur.',n:'Honeyed agave sour',need:{base:['tequila','mezcal'],any:['yellowchar','benedictine'],sour:true},s:['tequila','mezcal','lime','lemon','yellowchar','benedictine','aperol','agave','pineapple','coffee','sweetverm','chocbit']},
+  {id:'m13',k:'make',g:'negroni',t:'A Negroni without the gin.',n:'Negroni without gin',need:{base:['mezcal','bourbon','rye','agedrum'],any:['campari'],also:['sweetverm'],alsoMsg:'The Campari is there. The order wanted sweet vermouth too.'},s:['mezcal','bourbon','rye','agedrum','campari','sweetverm','aperol','coffee','chocbit','orangebit','elderflower','simple']},
+  {id:'m14',k:'make',g:'negroni',t:'A Negroni with Aperol instead of Campari.',n:'Aperol Negroni',need:{base:['gin'],any:['aperol'],also:['sweetverm','dryverm'],alsoMsg:'The Aperol is there. The order wanted vermouth too.'},s:['gin','aperol','sweetverm','dryverm','orangebit','elderflower','yellowchar','coffee','cucumber','simple']},
+  {id:'m15',k:'make',g:'negroni',t:'Aged rum, dark and bitter.',n:'Bitter rum',need:{base:['agedrum'],any:['campari']},s:['agedrum','campari','sweetverm','coffee','chocbit','aromatic','orange','elderflower','cucumber','simple']},
+  {id:'m16',k:'make',g:'manhattan',t:'A Manhattan with two spirits.',n:'Two-spirit Manhattan',need:{base:['rye'],any:['cognac'],also:['sweetverm'],alsoMsg:'Both spirits are there. The order wanted sweet vermouth too.'},s:['rye','cognac','sweetverm','aromatic','benedictine','maraschino','absinthe','coffee','elderflower','cucumber']},
+  {id:'m17',k:'make',g:'manhattan',t:'A Manhattan with cherry.',n:'Cherry Manhattan',need:{base:['rye','bourbon'],any:['heering','maraschino','cherrybit'],also:['sweetverm'],alsoMsg:'The cherry is there. The order wanted sweet vermouth too.'},s:['rye','bourbon','sweetverm','heering','maraschino','cherrybit','aromatic','absinthe','cucumber','elderflower']},
+  {id:'m18',k:'make',g:'old',t:'An old fashioned without whiskey.',n:'Old fashioned without whiskey',need:{base:['agedrum','cognac','mezcal'],any:['aromatic','chocbit','orangebit'],also:['simple','honey','agave','benedictine','elderflower'],alsoMsg:'The bitters are there. An old fashioned needs something sweet too.'},s:['agedrum','cognac','mezcal','simple','honey','agave','benedictine','aromatic','chocbit','orangebit','cucumber','elderflower']},
+  {id:'m19',k:'make',g:'old',t:'An old fashioned without syrup.',n:'Old fashioned without syrup',need:{base:['bourbon','rye'],any:['benedictine','heering','maraschino','coffee','orange','elderflower'],also:['aromatic','orangebit','chocbit'],alsoMsg:'The liqueur is there. The order wanted bitters too.'},s:['bourbon','rye','benedictine','heering','maraschino','coffee','orange','elderflower','aromatic','orangebit','chocbit','cucumber']}
 ];
 
 // a drink that came back must stay the same drink
 for (const r of ROUNDS) if (r.k === 'fix') { const ids = r.p.map(e => e[0]); r.s = ids; r.need = { all: ids, sour: ids.includes('lemon') || ids.includes('lime') }; }
+
+// Six drinks: two sours and at least one of every other kind. The same kind never comes up twice in a row.
+// seen lists the orders already played, oldest first, so the ones you have not had come first.
+function dealNight(seen, last = []) {
+  const mix = a => { for (let i = a.length; i > 1;) { const j = Math.floor(Math.random() * i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rest = ['old', 'manhattan', 'negroni'], ids = [], first = !seen.length && !last.length;
+  let kinds;
+  do kinds = mix(['sour', 'sour', ...rest, mix([...rest])[0]]); while (kinds.some((g, i) => g === kinds[i + 1]) || (first && kinds[0] !== 'sour'));
+  ['fix', 'fix', 'finish', 'finish', 'make', 'make'].forEach((k, i) => {
+    const all = ROUNDS.filter(r => r.k === k && r.g === kinds[i]), other = all.filter(r => !last.includes(r.id));
+    ids.push(first && !i ? 'f1' : mix(other.length ? other : all).sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id))[0].id);
+  });
+  return ids;
+}
 
 // You can pour more of what is already in the glass, so it is on the shelf as well.
 const shelfOf = r => r.k === 'finish' ? [...r.p.map(e => e[0]), ...r.s] : r.s;
@@ -461,7 +497,7 @@ const HOW = {
   bar: 'There is no order to fill. Use any bottles you like.'
 };
 function howOf(r) {
-  const how = r.h || HOW[r.k];
+  const how = r.h || HOW[r.k] || '';
   if (r.k === 'fix' || !r.need || r.need.sour !== false) return how;
   const cit = shelfOf(r).filter(id => I[id].k === 'citrus').map(id => I[id].n.toLowerCase()).join(' and ');
   if (r.k === 'finish') return cit ? how.replace('on the shelf', 'on the shelf except ' + cit) : how;
