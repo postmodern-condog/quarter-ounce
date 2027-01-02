@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quarter ounce</title>
-<meta name="claude:search" content="A cocktail training game. Hold a bottle to pour and the drink fills the screen in flat layers of color, with each ingredient's name stretched to the size of its pour. Repair drinks that came back, finish half-built ones, and make drinks to order, then taste to learn about balance and flavor pairings. Includes an open bar for inventing drinks. Also: mixology game, bartender trainer, drink balance simulator.">
+<meta name="claude:search" content="A cocktail training game. Tap a bottle to pour and the drink fills the screen in flat layers of color, with each ingredient's name stretched to the size of its pour. Repair drinks that came back, finish half-built ones, and make drinks to order, then taste to learn about balance and flavor pairings. Includes an open bar for inventing drinks. Also: mixology game, bartender trainer, drink balance simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wght@800;900&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,6 @@ h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:b
 .layer svg,#word svg,#ghost svg{position:absolute;left:0;top:0;display:block;pointer-events:none}
 .layer b{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:16px;line-height:1;white-space:nowrap}
 .layer:not(:disabled):hover::after{content:'';position:absolute;inset:0;background:#fff;opacity:.16}
-#stream{position:absolute;top:0;left:50%;width:14px;margin-left:-7px;display:none}
 #how:empty{display:none}
 #word,#ghost{position:absolute;inset:0 0 auto}
 #blend{position:absolute;inset:auto 0 0}
@@ -60,8 +59,7 @@ h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:b
 #bar{color-scheme:dark;background:var(--counter);color:var(--on);display:flex;flex-direction:column;max-height:52dvh}
 .scrolls{overflow-y:auto;padding:12px 16px 4px;flex:1}
 #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px 6px}
-.bottle{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-weight:600;font-size:14px;line-height:1.15;gap:5px}
-.slides .bottle{touch-action:pan-y}
+.bottle{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 2px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-weight:600;font-size:14px;line-height:1.15;gap:5px}
 #bar:has(.free){max-height:40dvh}#bar:has(#ref){max-height:68dvh}
 @media(max-width:560px){.many .bottle{padding-block:4px}.many .bottle svg{height:42px}}
 .bottle span{min-height:2.3em}
@@ -70,7 +68,7 @@ h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:b
 .bottle .dim{filter:drop-shadow(0 0 1px #cdb9e4) drop-shadow(0 0 1px #cdb9e4)}
 .few #shelf{grid-template-columns:repeat(auto-fit,minmax(90px,150px))}.few .bottle svg{height:92px;width:66px}
 .bottle:hover svg{transform:translateY(-3px)}
-.bottle.on svg{transform:translateY(-6px) rotate(24deg)}
+.bottle:active svg{transform:translateY(-6px) rotate(24deg)}
 .acts{display:flex;gap:8px;padding:10px 16px max(14px,env(safe-area-inset-bottom));flex-wrap:wrap}
 .acts button{min-height:48px;padding:0 18px;font-weight:700;background:var(--counter2);flex:0 1 auto}
 .acts .go{background:var(--red);color:#fff;flex:1 1 140px;font:800 18px/1 Anybody,system-ui,sans-serif}
@@ -124,7 +122,7 @@ header,#order{padding-inline:28px}#intro{padding:20px 28px 26px}.door span{left:
 <main id="app">
 <header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="basics">Basics</button><button id="swap">Home</button></header>
 <section id="order"><h2 id="ask"></h2><p id="how"></p></section>
-<section id="glass" aria-label="The glass"><div id="ticks" aria-hidden="true"></div><div id="ghost" aria-hidden="true"></div><div id="stack"></div><div id="stream"></div><div id="blend"></div><div id="word" aria-hidden="true"></div></section>
+<section id="glass" aria-label="The glass"><div id="ticks" aria-hidden="true"></div><div id="ghost" aria-hidden="true"></div><div id="stack"></div><div id="blend"></div><div id="word" aria-hidden="true"></div></section>
 <section id="bar" aria-label="The bar"></section>
 </main>
 <div id="say" role="status"></div>
@@ -205,63 +203,33 @@ function drawGlass() {
     el.innerHTML = big(I[id].n, W, h, ink, I[id].u ? 124 : 96) + `<b style="font-size:${Math.min(20, h < 17 ? Math.max(11, h * .8) : Math.max(13, h * .6))}px">${amt(id, shown)}</b>`;
   });
 }
-function takeOut(id) { if (S.phase !== 'mix' || pour || atFloor(id)) return; remember(); put(id, qty(id) - (I[id].u ? 1 : .25)); after(id); }
+function takeOut(id) { if (S.phase !== 'mix' || atFloor(id)) return; remember(); put(id, qty(id) - (I[id].u ? 1 : .25)); after(id); }
 function remember() { S.past.push(copy(S.d)); if (S.past.length > 60) S.past.shift(); }
 function after(id) { const q = qty(id); say(q ? amt(id, q) + ' ' + I[id].f : 'No ' + I[id].f); drawGlass(); acts(); persist(); }
 
-// ---------- pouring: hold for a stream, tap for a quarter ounce ----------
-let pour = null;
-function start(id, btn) {
-  if (S.phase !== 'mix' || pour) return;
+// ---------- pouring: each tap is a quarter ounce, or a dash ----------
+function pour(id) {
+  if (S.phase !== 'mix') return;
   if (S.d.length >= 8 && !qty(id)) return say('That is plenty of ingredients');
-  pour = { id, btn, t: performance.now(), base: qty(id), live: false }; btn.classList.add('on'); requestAnimationFrame(flow);
-}
-const HOLD = 160, RATE = .72;
-function flow(now) { if (!pour) return; trickle(now); requestAnimationFrame(flow); }
-function trickle(now) {
-  const dt = now - pour.t - HOLD, { id, base } = pour;
-  if (dt > 0) {
-    if (!pour.live) { pour.live = true; remember(); }
-    const room = CAP - total(S.d.filter(e => e[0] !== id));
-    let q = I[id].u ? Math.min(6, base + 1 + Math.floor(dt / 420)) : Math.min(room, base + RATE * dt / 1000);
-    if (tallOf(id, q) > room + .001) q = base;
-    if (q > 0) put(id, q);
-    drawGlass();
-    const H = $('glass').clientHeight, st = $('stream').style; st.display = 'block'; st.background = I[id].c; st.height = H * (1 - total(S.d) / CAP) + 'px';
-  }
-}
-function stop(cancel) {
-  if (!pour) return; if (!cancel) trickle(performance.now()); const { id, live, base, btn } = pour; pour = null; btn.classList.remove('on'); $('stream').style.display = 'none';
-  if (live) { if (!I[id].u) { const room = CAP - total(S.d.filter(e => e[0] !== id)); put(id, Math.min(Math.floor(room * 4 + .001) / 4, Math.max(base + .25, Math.round(qty(id) * 4) / 4))); } after(id); }
-  else if (!cancel) nip(id);
-}
-function nip(id) {
-  if (S.d.length >= 8 && !qty(id)) return;
   const q = qty(id) + (I[id].u ? 1 : .25);
   if (total(S.d.filter(e => e[0] !== id)) + tallOf(id, q) > CAP + .001 || (I[id].u && q > 6)) return say('The glass is full');
   remember(); put(id, q); after(id);
 }
-addEventListener('pointerup', () => stop()); addEventListener('pointercancel', () => stop(true)); addEventListener('blur', () => stop(true));
 
 // ---------- the bar ----------
 function acts() {
   const b = $('taste'); if (!b) return;
   const f = floorOf(round()), n = Object.keys(f).length; b.disabled = !S.d.length || (n > 0 && S.d.length === n && S.d.every(([id, q]) => q === f[id])); $('undo').disabled = !S.past.length;
 }
-// Let a finger scroll the shelf only when there is more of it to see. Otherwise a drifting thumb would cut a pour short.
-function slides() { const e = document.querySelector('.scrolls'); if (e) e.classList.toggle('slides', e.scrollHeight > e.clientHeight + 1); }
 function drawShelf() {
   const r = round(), shelf = shelfOf(r);
   $('bar').innerHTML = `<div class="scrolls ${S.bar ? 'free' : shelf.length < 5 ? 'few' : shelf.length > 8 ? 'many' : ''}"><div id="shelf">${shelf.map(id => `<button class="bottle" data-id="${id}" aria-label="Pour ${I[id].f}">${art(id)}<span>${I[id].n}</span></button>`).join('')}</div></div>
   <div class="acts"><button class="go" id="taste">Taste it</button><button id="undo">Undo</button><button id="over">Start over</button></div>`;
-  for (const b of document.querySelectorAll('.bottle')) {
-    b.onpointerdown = e => { if (e.button === 0) start(b.dataset.id, b); };
-    b.onclick = e => { if (e.detail === 0) nip(b.dataset.id); }; b.oncontextmenu = e => e.preventDefault();
-  }
+  for (const b of document.querySelectorAll('.bottle')) b.onclick = () => pour(b.dataset.id);
   $('taste').onclick = serve;
   $('undo').onclick = () => { if (S.past.length) { S.d = S.past.pop(); drawGlass(); acts(); persist(); } };
   $('over').onclick = () => { remember(); S.d = copy(r.p || []); drawGlass(); acts(); persist(); };
-  acts(); slides();
+  acts();
 }
 
 // ---------- tasting ----------
@@ -288,7 +256,7 @@ function why(j, d = S.d) {
 }
 const pos = (v, lo, hi) => clamp(.3 + .4 * (v - lo) / (hi - lo), .03, .97);
 function serve() {
-  if (pour || !S.d.length) return; const r = round(), j = judge(S.d, r.need);
+  if (!S.d.length) return; const r = round(), j = judge(S.d, r.need);
   S.tries++; S.phase = 'taste';
   if (!S.bar) {
     const e = S.log[S.i] || (S.log[S.i] = { n: r.n, k: r.k, first: j.score, f: j.fault, fd: copy(S.d), score: -1 });
@@ -369,7 +337,7 @@ function drawHome() {
     ['night', end ? 'New night' : going ? 'Keep going' : 'Play', going ? `You are on drink ${N.i + 1} of ${N.ids.length}.` : `${N.ids.length} drinks to fix, finish or make from scratch.`, 'campari'],
     ['bar', 'Open bar', `All ${Object.keys(I).length} ingredients and no orders.`, 'yellowchar'],
     ['basics', 'Basics', 'The starting ratio for each kind of drink.', 'lime']];
-  $('home').innerHTML = `<section id="intro"><h1>Quarter ounce</h1><h2>Learn to make up your own cocktails.</h2><p>Hold a bottle to pour. Taste the drink to see what works, what doesn't, and why.</p></section>
+  $('home').innerHTML = `<section id="intro"><h1>Quarter ounce</h1><h2>Learn to make up your own cocktails.</h2><p>Tap a bottle to pour. Taste the drink to see what works, what doesn't, and why.</p></section>
   ${doors.map(([id, word, line, c], i) => `<button class="door${i ? '' : ' main'}" data-go="${id}" data-word="${word}" aria-label="${word}. ${line}" style="background:${I[c].c};color:${inkOn(I[c].c)}"><i></i><span>${line}</span></button>`).join('')}
   ${going || end ? `<div id="redo">${end ? '<button id="r-see">See last night</button>' : ''}<button id="r-same">Restart ${end ? 'last' : 'this'} night</button>${end ? '' : '<button id="r-new">New night</button>'}${going && n ? `<p>Either one clears tonight's ${n === 1 ? 'score' : n + ' scores'}.</p>` : ''}</div>` : ''}`;
   for (const b of document.querySelectorAll('.door')) b.onclick = () => enter(b.dataset.go);
@@ -386,8 +354,8 @@ function into(to) {
   toNight(); S.phase === 'end' ? newNight() : draw();
 }
 function enter(to) { mark(to); into(to); }
-function goHome() { if (pour) return; drawHome(); scrollTo(0, 0); if (history.state) history.back(); }
-addEventListener('popstate', e => { stop(true); if (!e.state) { if (!home) drawHome(); } else if (home) into(e.state); });
+function goHome() { drawHome(); scrollTo(0, 0); if (history.state) history.back(); }
+addEventListener('popstate', e => { if (!e.state) { if (!home) drawHome(); } else if (home) into(e.state); });
 function drawBasics(solo) {
   menu = 'basics'; $('basics').textContent = 'Close'; $('app').classList.toggle('solo-page', !!solo);
   $('bar').innerHTML = `<div class="scrolls" tabindex="-1" id="ref" style="outline:0"><div><h3>What kind of drink is it?</h3><dl class="tell">${BASICS.tell.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
@@ -403,7 +371,7 @@ function draw(animate) {
   menu = false; leaveHome(); S.open = true; $('app').classList.remove('solo-page');
   const r = round(), end = S.phase === 'end';
   $('app').classList.toggle('done', S.phase !== 'mix');
-  $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : howOf(r); $('how').hidden = S.phase === 'taste';
+  $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : howOf(r); $('how').hidden = S.phase === 'taste' || !$('how').textContent;
   $('night').innerHTML = S.bar ? '' : S.ids.map((_, i) => `<li class="${i === S.i && !end ? 'now' : ''}" aria-label="Drink ${i + 1}${S.log[i] ? ', ' + S.log[i].score + '% finished' : ''}"><i style="height:${S.log[i] ? S.log[i].score : 0}%"></i></li>`).join('');
   $('basics').textContent = 'Basics';
   run++; if (S.phase === 'mix') { $('word').innerHTML = ''; $('blend').style.cssText = 'height:0'; drawShelf(); drawGlass(); }
@@ -415,8 +383,8 @@ function openBar() {
   if (tab) { S = { ...tab, bar: hold }; draw(); } else { S = { ids: [], i: 0, log: [], bar: hold }; setup(); }
 }
 $('swap').onclick = goHome;
-$('basics').onclick = () => { if (!pour) menu === 'basics' ? draw() : drawBasics(); };
-const ro = new ResizeObserver(() => { if (!S || pour) return; if (home) return letter(); if (menu && $('app').classList.contains('solo-page')) return; if (S.phase === 'mix') { drawGlass(); slides(); } else if (S.phase === 'taste') drain(); else drawEnd(); }); 
+$('basics').onclick = () => menu === 'basics' ? draw() : drawBasics();
+const ro = new ResizeObserver(() => { if (!S) return; if (home) return letter(); if (menu && $('app').classList.contains('solo-page')) return; if (S.phase === 'mix') drawGlass(); else if (S.phase === 'taste') drain(); else drawEnd(); }); 
 const boot = data => {
   const fresh = () => { newNight(); S.open = false; };
   const old = data && data.S || load('quarter-ounce-now', null);

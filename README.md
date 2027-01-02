@@ -4,7 +4,7 @@ A small game for getting better at making up cocktails, not just following recip
 
 ![Four equal layers of mezcal, Aperol, lime and yellow Chartreuse filling the screen, with a shelf of bottles beside them](docs/screenshot.png)
 
-The screen is the glass. Hold a bottle and the drink rises in layers, and each ingredient's name stretches to the size of its pour. Two ounces of rum is huge. A quarter ounce of syrup is a sliver.
+The screen is the glass. Tap a bottle and the drink rises in layers, and each ingredient's name stretches to the size of its pour. Two ounces of rum is huge. A quarter ounce of syrup is a sliver.
 
 ## How to play
 
@@ -16,7 +16,7 @@ A night is six drinks:
 
 Two of the six are sours. The other four are a mix of old fashioneds, Manhattans or martinis, and Negronis, with at least one of each.
 
-Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
+Tap a bottle to pour ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
 
 The game opens on a home screen with three ways in. **Home**, or your browser's back button, returns you there from anywhere, and your drinks wait for you.
 
