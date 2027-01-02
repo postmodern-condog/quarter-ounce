@@ -383,6 +383,75 @@ const CLASSICS = [
   ['Revolver',[['bourbon',2],['coffee',.5],['orangebit',2]],'Treat coffee liqueur like flavored syrup: small pour, big effect.']
 ].map(([name, p, rule]) => ({ name, p, rule }));
 
+// More known drinks, only for telling whether something made in open bar is new. Recipes are trimmed to what the shelf has.
+const KNOWN = `
+Kamikaze: vodka 1.5, orange .75, lime .75
+Lemon Drop: vodka 2, orange .5, lemon .75, simple .5
+Vodka Gimlet: vodka 2, lime .75, simple .75
+Greyhound: vodka 1.5, grapefruit 2.5
+White Lady: gin 2, orange .75, lemon .75
+Aviation: gin 2, maraschino .5, lemon .75, simple .25
+Pegu Club: gin 2, orange .75, lime .5, aromatic 1, orangebit 1
+Eastside: gin 2, lime .75, simple .75, mint 1, cucumber 2
+Gin Basil Smash: gin 2, lemon .75, simple .75, basil 2
+Fitzgerald: gin 2, lemon .75, simple .75, aromatic 2
+Jasmine: gin 1.5, campari .25, orange .25, lemon .75
+Lucien Gaudin: gin 1.5, orange .5, campari .5, dryverm .5
+Final Ward: rye .75, chartreuse .75, maraschino .75, lemon .75
+Closing Argument: mezcal .75, chartreuse .75, maraschino .75, lime .75
+Division Bell: mezcal 1, aperol .75, maraschino .5, lime .75
+Siesta: tequila 1.5, campari .25, grapefruit .5, lime .5, simple .5
+Tommy's Margarita: tequila 2, lime .75, agave .5
+Mezcal Margarita: mezcal 2, orange .75, lime .75, agave .25
+Silver Monk: tequila 2, yellowchar .75, lime .75, simple .25, mint 1, cucumber 2
+Matador: tequila 1.5, pineapple 1.5, lime .5
+Brown Derby: bourbon 2, grapefruit 1, honey .5
+Blinker: rye 2, grapefruit 1, grenadine .25
+Scofflaw: rye 1.5, dryverm 1, lemon .75, grenadine .75
+Algonquin: rye 1.5, dryverm .75, pineapple .75
+Whiskey Smash: bourbon 2, lemon .75, simple .75, mint 2
+Mint Julep: bourbon 2, simple .25, mint 2
+Between the Sheets: cognac 1, rum 1, orange 1, lemon .75
+Champs-Élysées: cognac 2, chartreuse .5, lemon .75, simple .25, aromatic 1
+Honeysuckle: rum 2, lime .75, honey .75
+Mojito: rum 2, lime .75, simple .75, mint 2
+Bacardi Cocktail: rum 2, lime .75, grenadine .5
+Mary Pickford: rum 1.5, pineapple 1.5, maraschino .25, grenadine .25
+El Presidente: rum 1.5, dryverm .75, orange .25, grenadine .25
+Daisy de Santiago: rum 1.5, lime .75, simple .5, yellowchar .5
+Oaxaca Old Fashioned: tequila 1.5, mezcal .5, agave .25, aromatic 2
+Tequila Old Fashioned: tequila 2, agave .25, aromatic 2
+Mezcal Old Fashioned: mezcal 2, agave .25, aromatic 2
+Brandy Old Fashioned: cognac 2, simple .25, aromatic 2
+Improved Whiskey Cocktail: rye 2, maraschino .25, simple .25, aromatic 2, absinthe 1
+Fancy Free: bourbon 2, maraschino .5, aromatic 1, orangebit 1
+Toronto: rye 2, amaro .25, simple .25, aromatic 2
+Hunter: rye 2, heering .75
+Vodka Martini: vodka 2.5, dryverm .5
+Fifty-Fifty Martini: gin 1.5, dryverm 1.5, orangebit 1
+Obituary: gin 2, dryverm .25, absinthe 1
+Tuxedo No. 2: gin 2.25, dryverm .5, maraschino .25, orangebit 2, absinthe 1
+Puritan: gin 1.75, dryverm .5, yellowchar .25, orangebit 1
+Martinez: gin 1.5, sweetverm 1.5, maraschino .25, aromatic 2
+Hanky Panky: gin 1.5, sweetverm 1.5, amaro .25
+Perfect Manhattan: rye 2, sweetverm .5, dryverm .5, aromatic 2
+Brooklyn: rye 2, dryverm .75, maraschino .25, amaro .25
+Cobble Hill: rye 2, dryverm .5, amaro .5, cucumber 2
+Preakness: rye 1.5, sweetverm .75, benedictine .25, aromatic 1
+De La Louisiane: rye 1.5, sweetverm .75, benedictine .75, aromatic 3, absinthe 1
+Saratoga: rye 1, cognac 1, sweetverm 1, aromatic 2
+Harvard: cognac 1.5, sweetverm 1, aromatic 2
+Metropole: cognac 1.5, dryverm 1.5, aromatic 1, orangebit 1
+Palmetto: agedrum 1.5, sweetverm 1.5, orangebit 2
+Cardinale: gin 1.5, campari .75, dryverm .75
+Contessa: gin 1, aperol 1, dryverm 1
+Aperol Negroni: gin 1, aperol 1, sweetverm 1
+Kingston Negroni: agedrum 1, campari 1, sweetverm 1
+Tequila Negroni: tequila 1, campari 1, sweetverm 1
+Rosita: tequila 1.5, campari .5, sweetverm .5, dryverm .5, aromatic 1
+Left Hand: bourbon 1.5, campari .75, sweetverm .75, chocbit 2
+`.trim().split('\n').map(l => { const [name, p] = l.split(': '); return { name, p: p.split(', ').map(x => { const [id, q] = x.split(' '); return [id, +q]; }) }; });
+
 // The quick reference. of is the classic whose pours are drawn, so the numbers always match the ones the game scores against.
 const BASICS = {
   tell: [['Lemon or lime', 'Sour'], ['Vermouth, no bitter liqueur', 'Manhattan or martini'], ['Vermouth and a bitter liqueur', 'Negroni'], ['Lots of bubbles', 'Highball'], ['None of those', 'Old fashioned']],
@@ -578,6 +647,31 @@ function closest(d) {
   for (const c of CLASSICS) { let lo = 0, hi = 0; for (const id of new Set([...d, ...c.p].map(e => e[0]))) { const a = W(id, (d.find(e => e[0] === id) || [0, 0])[1]), b = W(id, (c.p.find(e => e[0] === id) || [0, 0])[1]); lo += Math.min(a, b); hi += Math.max(a, b); } const s = lo / hi; if (!best || s > best.s) best = { s, c }; }
   return best && best.s > .45 ? best.c : null;
 }
+
+// Is this a new drink? Shares of the glass are compared, so a small Daiquiri is still a Daiquiri.
+// Lime for lemon, rye for bourbon and the like do not make a new drink, and neither do new amounts of the same things.
+const DRINKS = [...CLASSICS, ...KNOWN], ALIKE = { lime: 'lemon', agave: 'simple', rye: 'bourbon', agedrum: 'rum' };
+function shares(d) {
+  const o = {}, t = d.reduce((t, [id, q]) => t + (I[id].u ? .12 : q), 0);
+  for (const [id, q] of d) { const k = ALIKE[id] || id; o[k] = (o[k] || 0) + (I[id].u ? .12 : q) / t; }
+  return o;
+}
+function alike(d, c) {
+  const a = shares(d), b = shares(c), poured = o => Object.keys(o).filter(k => !I[k].u).sort().join();
+  let lo = 0, hi = 0; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { lo += Math.min(a[k] || 0, b[k] || 0); hi += Math.max(a[k] || 0, b[k] || 0); }
+  return poured(a) === poured(b) ? Math.max(lo / hi, .8) : lo / hi;
+}
+// like: the known drink it nearly is. riff: the known drink it grew out of. Neither: it stands alone.
+// A riff is judged on what goes with the spirit, so swapping only the spirit counts, and sharing only the spirit does not.
+function origin(d) {
+  const rest = d => d.filter(e => !isSpirit(e[0])), top = f => DRINKS.map(c => ({ n: c.name.split(',')[0], ...f(c.p) })).reduce((a, b) => b.s > a.s ? b : a);
+  const near = top(p => ({ s: alike(d, p) }));
+  if (near.s >= .799) return { like: near.n };
+  const kin = top(p => { const r = alike(rest(d), rest(p)); return { r, s: r + .3 * alike(d, p) }; });
+  return kin.r >= .35 ? { riff: kin.n } : {};
+}
+// Both markers in the pale blocks, and nothing else badly off.
+const balanced = j => !j.m.x && !j.m.y && ['', 'polite', 'clash'].includes(j.fault);
 
 // One rule to end the night on. e.f is the fault of the first taste, e.fd is what was in the glass.
 const SOUR_RULE = 'A sour starts at 2 spirit, ¾ sour, ¾ sweet.';

@@ -21,7 +21,7 @@ Tap a bottle to pour ¼ oz. Tap a layer to take some out. Then taste: the guest 
 The game opens on a home screen with three ways in. **Home**, or your browser's back button, returns you there from anywhere, and your drinks wait for you.
 
 - **Play** starts a night. Once you are under way it becomes **Keep going**, and you can restart the night or deal a new one.
-- **Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it.
+- **Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it. If a drink lands in both pale blocks and isn't close to a cocktail the game knows, you can name it and save it. **Saved** lists your drinks and copies them all at once. They last until you close the tab.
 - **Basics** is a quick reference: how to tell what kind of drink you are making, the starting ratio for each kind, and a few facts worth remembering. You can also open it while you are making a drink.
 
 ## Run it

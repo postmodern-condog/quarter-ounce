@@ -25,7 +25,7 @@ h1{font:800 16px/1 Anybody,system-ui,sans-serif}
 #night li{width:14px;height:22px;position:relative;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
 #night li i{position:absolute;inset:auto 0 0;background:var(--ink)}
 #night li.now{box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 -1px var(--air),0 7px 0 -1px var(--ink);overflow:visible}
-#swap,#basics{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#swap,#basics,#saved{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 #order{padding-top:6px;padding-bottom:14px}
 h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:balance}
 #how{margin-top:6px;max-width:62ch}
@@ -53,7 +53,7 @@ h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:b
 #redo{background:var(--counter);color:var(--on);padding:6px 16px max(8px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
 #redo button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}#redo p{font-size:14px;color:var(--soft)}
 #app.solo-page{grid-template:auto minmax(0,1fr)/minmax(0,1fr)!important}
-.solo-page header{padding-bottom:8px}.solo-page #night,.solo-page #basics,.solo-page #order,.solo-page #glass{display:none}.solo-page h1{flex:1}
+.solo-page header{padding-bottom:8px}.solo-page #night,.solo-page #basics,.solo-page #saved,.solo-page #order,.solo-page #glass{display:none}.solo-page h1{flex:1}
 .solo-page #bar{grid-column:1;grid-row:2;max-height:none!important}
 .solo-page .scrolls>*,.solo-page .acts>*{width:100%;max-width:600px;margin-inline:auto}
 #bar{color-scheme:dark;background:var(--counter);color:var(--on);display:flex;flex-direction:column;max-height:52dvh}
@@ -102,6 +102,10 @@ h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
 .facts li+li{margin-top:10px}.facts b{display:block}
 .rule{background:#c6b1ec;color:#23102f;padding:16px;margin-inline:-16px}
 .rule h3{font:900 clamp(23px,6vw,28px)/1.12 Anybody,system-ui,sans-serif;margin:6px 0 10px}
+.new{background:#c6b1ec;color:#23102f;padding:14px 16px;margin-inline:-16px}.new h3{font:800 20px/1.15 Anybody,system-ui,sans-serif}.new p{margin-top:4px}
+.new form{display:flex;gap:8px;margin-top:10px}.new input{flex:1;font:inherit;color:inherit;background:#f6eeff;border:0;border-radius:0;padding:0 12px;min-height:44px}.new input::placeholder{color:#6a5580;opacity:1}.new input:focus-visible{outline:3px solid #23102f;outline-offset:-3px}
+.new button{min-height:44px;padding:0 20px;font-weight:700;background:#23102f;color:#fff}
+.kept li{display:grid;grid-template-columns:1fr auto;gap:0 12px}.kept li+li{margin-top:18px}.kept b{overflow-wrap:anywhere}.kept button{align-self:start;min-height:44px;margin-top:-10px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}.kept .recipe{grid-column:1/-1}.kept .gone>:not(button){opacity:.45}
 #say{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .done #glass{min-height:150px}
 .done #bar{max-height:64dvh}
@@ -109,7 +113,7 @@ h3{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
 @media(min-width:900px){
 #app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px!important}
 #bar{grid-column:2;grid-row:1/-1;max-height:none!important;height:100%}
-header,#order{padding-inline:28px}#intro{padding:20px 28px 26px}.door span{left:28px;bottom:14px}.door svg{left:12px}#redo{padding-inline:28px}.scrolls{padding:24px 24px 8px}.rule{margin-inline:-24px;padding:20px 24px}.acts{padding:14px 24px 24px}
+header,#order{padding-inline:28px}#intro{padding:20px 28px 26px}.door span{left:28px;bottom:14px}.door svg{left:12px}#redo{padding-inline:28px}.scrolls{padding:24px 24px 8px}.rule{margin-inline:-24px;padding:20px 24px}.new{margin-inline:-24px;padding:16px 24px}.acts{padding:14px 24px 24px}
 #shelf{grid-template-columns:repeat(4,1fr);gap:18px 6px}.few #shelf{grid-template-columns:repeat(3,1fr)}.bottle svg{height:74px;width:56px}}
 @media(max-height:660px){#app:has(.many) #how{display:none}}
 @media(max-width:480px){header{gap:10px}#night{gap:3px}#night li{width:11px}.acts{gap:6px}.acts button{padding:0 13px}}
@@ -120,7 +124,7 @@ header,#order{padding-inline:28px}#intro{padding:20px 28px 26px}.door span{left:
 <body>
 <main id="home" hidden></main>
 <main id="app">
-<header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="basics">Basics</button><button id="swap">Home</button></header>
+<header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="saved" hidden></button><button id="basics">Basics</button><button id="swap">Home</button></header>
 <section id="order"><h2 id="ask"></h2><p id="how"></p></section>
 <section id="glass" aria-label="The glass"><div id="ticks" aria-hidden="true"></div><div id="ghost" aria-hidden="true"></div><div id="stack"></div><div id="blend"></div><div id="word" aria-hidden="true"></div></section>
 <section id="bar" aria-label="The bar"></section>
@@ -175,7 +179,7 @@ function newNight() {
   S = { ids: dealNight(mem.seen, S ? S.ids : []), i: 0, log: [], bar: null, tab: S && S.tab }; setup();
 }
 function sameNight() { S = { ids: S.ids, i: 0, log: [], bar: null, tab: S.tab }; setup(); }
-function setup() { leaveHome(); const r = round(); S.d = copy(r.p || []); S.past = []; S.tries = 0; S.phase = 'mix'; draw(); }
+function setup() { leaveHome(); const r = round(); S.d = copy(r.p || []); S.name = ''; S.past = []; S.tries = 0; S.phase = 'mix'; draw(); }
 const qty = id => (S.d.find(e => e[0] === id) || [0, 0])[1];
 function put(id, q) { const e = S.d.find(e => e[0] === id); if (q <= 0) S.d = S.d.filter(x => x !== e); else if (e) e[1] = q; else S.d.push([id, q]); }
 const tallOf = (id, q) => I[id].u ? .2 + .04 * q : q;
@@ -272,6 +276,7 @@ function drawNotes() {
   const last = !S.bar && S.i === S.ids.length - 1, good = j.score >= 88;
   const axis = (a, b, v) => `<div class="axis"><span>${a}</span><div><em></em><i style="left:${v * 100}%"></i></div><span>${b}</span></div>`;
   $('bar').innerHTML = `<div class="scrolls"><div><h3>${why(j)}</h3><p class="cap">They finished ${j.score}% of it.</p></div>
+  ${S.bar ? drawNew(j, c) : ''}
   <div>${axis(m.sour ? 'Sour' : 'Dry', 'Sweet', pos(m.sw, m.swLo, m.swHi))}${axis('Weak', 'Strong', pos(m.abv, m.stLo, m.stHi))}<p class="cap">The pale block is where good ${m.sour ? 'sours' : 'stirred drinks'} sit. Yours is about ${Math.round(m.abv)}% alcohol after ${m.sour ? 'shaking' : 'stirring'} with ice.</p></div>
   <p id="fix" hidden></p>
   ${notes.length ? `<ul class="pairs">${notes.map(p => `<li><s style="--a:${I[p[2]].c};--b:${I[p[3]].c}"></s><p><b>${cap(I[p[2]].f)} and ${I[p[3]].f}</b>${p[1]}</p></li>`).join('')}</ul>` : ''}
@@ -285,13 +290,51 @@ function drawNotes() {
     e.textContent = !f ? `No single change saves this one. Start over with 1½ to 2 oz of ${(r.need && r.need.base || S.d.map(x => x[0]).filter(isSpirit)).map(b => I[b].f).slice(0, 3).join(' or ') || 'a spirit'} and build around it.` : `${f.cur ? (f.dq > 0 ? 'Add' : 'Take out') : 'Add'} ${amt(f.id, Math.abs(f.dq))} ${I[f.id].f}${f.cur && f.q ? `, for ${amt(f.id, f.q)} in all` : ''}. That is the biggest single improvement.`;
     e.scrollIntoView({ block: 'nearest' });
   };
-  if ($('copy')) $('copy').onclick = () => clip($('copy'), S.d);
+  if ($('copy')) $('copy').onclick = () => clip($('copy'), recipe(S.d));
+  if ($('keep')) { $('name').oninput = () => { S.name = $('name').value; persist(); }; $('keep').onsubmit = keep; }
 }
 function recipe(d) {
   const mist = d.some(e => e[0] === 'absinthe'), crush = d.filter(([id]) => ['mint', 'basil', 'cucumber', 'ginger'].includes(id)).map(([id]) => I[id].f);
   return d.map(([id, q]) => amt(id, q) + ' ' + I[id].f).join('\n') + '\n' + (crush.length ? `Press the ${crush.join(' and ')} first. ` : '') + (measure(d).sour || d.some(e => e[0] === 'pineapple') ? 'Shake with ice and strain' : 'Stir with ice and strain') + (mist ? ' into a glass misted with the absinthe.' : '.');
 }
-async function clip(b, d) { try { await navigator.clipboard.writeText(recipe(d)); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; } }
+async function clip(b, text) { try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Copy blocked'; } }
+
+// ---------- your own drinks ----------
+// They last as long as the browser tab does.
+let kept = []; try { kept = JSON.parse(sessionStorage.getItem('quarter-ounce-saved')) || []; } catch {}
+const storeKept = () => { try { sessionStorage.setItem('quarter-ounce-saved', JSON.stringify(kept)); } catch {} };
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), key = d => copy(d).sort().join();
+const plainName = d => { const t = d.filter(([id]) => !I[id].u && id !== 'simple' && id !== 'agave').sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => I[id].f.replace(/ (juice|liqueur|syrup)$/, '')).join(', '); return t[0].toUpperCase() + t.slice(1); };
+function drawNew(j, shown) {
+  if (!balanced(j)) return '';
+  const o = origin(S.d), mine = kept.find(k => key(k.d) === key(S.d));
+  if (mine) return `<div class="new"><h3>Saved</h3><p>${esc(mine.n)} is under Saved, at the top, until you close this tab.</p></div>`;
+  if (o.like) return shown && shown.name.split(',')[0] === o.like ? '' : `<p>This is close to a known cocktail, the ${o.like}.</p>`;
+  return `<div class="new"><h3>${o.riff ? `A riff on the ${o.riff}` : 'A new drink'}</h3><p>${o.riff ? `It's different enough from the ${DRINKS.length} cocktails this game knows to be its own drink.` : `It isn't close to any of the ${DRINKS.length} cocktails this game knows.`}</p>
+  <form id="keep"><input id="name" aria-label="Name" placeholder="${plainName(S.d)}" value="${esc(S.name || '')}" maxlength="60" autocomplete="off" enterkeyhint="done"><button>Save</button></form></div>`;
+}
+function keep(e) {
+  e.preventDefault(); const k = { n: $('name').value.trim() || plainName(S.d), d: copy(S.d) };
+  kept.push(k); storeKept(); tops(); document.querySelector('.new').outerHTML = drawNew(judge(S.d)); say('Saved ' + k.n);
+}
+function tops() {
+  $('basics').textContent = menu === 'basics' ? 'Close' : 'Basics';
+  $('saved').textContent = menu === 'saved' ? 'Close' : 'Saved ' + kept.length; $('saved').hidden = !S.bar || !(kept.length || menu === 'saved');
+}
+function drawSaved() {
+  menu = 'saved'; tops(); const list = kept.slice();
+  $('bar').innerHTML = `<div class="scrolls" tabindex="-1" id="ref" style="outline:0"><h3>Your drinks</h3><ul class="kept">${list.map(k => `<li><b>${esc(k.n)}</b><button aria-label="Remove ${esc(k.n)}">Remove</button><p class="recipe">${recipe(k.d)}</p></li>`).join('')}</ul></div>
+  <div class="acts"><button class="go" id="all"></button><button id="shut">Back to the drink</button></div>`;
+  const count = () => { $('all').textContent = kept.length === 1 ? 'Copy recipe' : `Copy all ${kept.length}`; $('all').disabled = !kept.length; }; count();
+  // A removed drink stays on the page, so it can be put back.
+  const gone = new Set();
+  document.querySelectorAll('.kept button').forEach((b, i) => b.onclick = () => {
+    const k = list[i], out = !gone.has(k); gone[out ? 'add' : 'delete'](k); kept = list.filter(x => !gone.has(x)); storeKept(); count();
+    b.parentNode.classList.toggle('gone', out); b.textContent = out ? 'Put back' : 'Remove'; b.setAttribute('aria-label', `${b.textContent} ${k.n}`);
+  });
+  $('all').onclick = () => clip($('all'), kept.map(k => k.n + '\n' + recipe(k.d)).join('\n\n'));
+  $('shut').onclick = () => draw(); $('ref').focus({ preventScroll: true });
+}
 
 // The word grows into the space the guest drank.
 let run = 0;
@@ -320,7 +363,7 @@ function drawEnd() {
   <h3>${right ? `${right} of ${L.length} were right on the first taste.` : 'None were right on the first taste. That is what the second taste is for.'}</h3><p>${tip}</p>
   ${own && own.score >= 75 ? `<div><p><b>Make this one for real</b></p><p class="recipe">${recipe(own.d)}</p></div>` : ''}</div>
   <div class="acts"><button class="go" id="again">Another night</button>${own && own.score >= 75 ? '<button id="copy">Copy recipe</button>' : ''}</div>`;
-  $('again').onclick = newNight; if ($('copy')) $('copy').onclick = () => clip($('copy'), own.d);
+  $('again').onclick = newNight; if ($('copy')) $('copy').onclick = () => clip($('copy'), recipe(own.d));
 }
 
 // ---------- everything ----------
@@ -357,7 +400,7 @@ function enter(to) { mark(to); into(to); }
 function goHome() { drawHome(); scrollTo(0, 0); if (history.state) history.back(); }
 addEventListener('popstate', e => { if (!e.state) { if (!home) drawHome(); } else if (home) into(e.state); });
 function drawBasics(solo) {
-  menu = 'basics'; $('basics').textContent = 'Close'; $('app').classList.toggle('solo-page', !!solo);
+  menu = 'basics'; tops(); $('app').classList.toggle('solo-page', !!solo);
   $('bar').innerHTML = `<div class="scrolls" tabindex="-1" id="ref" style="outline:0"><div><h3>What kind of drink is it?</h3><dl class="tell">${BASICS.tell.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
   ${BASICS.frames.map(f => { const c = CLASSICS.find(x => x.name === f.of); return `<div class="frame${c ? '' : ' solo'}">${c ? `<div aria-hidden="true">${strata(c.p, 64).replace('aromatic ', '')}</div>` : ''}<div><h3>${f.n}</h3><p class="r">${f.r}</p><p>${f.t}</p><p class="cap">${f.eg}</p></div></div>`; }).join('')}
   <div><h3>Worth remembering</h3><ul class="facts" style="margin-top:10px">${BASICS.facts.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul></div></div>
@@ -373,7 +416,7 @@ function draw(animate) {
   $('app').classList.toggle('done', S.phase !== 'mix');
   $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : howOf(r); $('how').hidden = S.phase === 'taste' || !$('how').textContent;
   $('night').innerHTML = S.bar ? '' : S.ids.map((_, i) => `<li class="${i === S.i && !end ? 'now' : ''}" aria-label="Drink ${i + 1}${S.log[i] ? ', ' + S.log[i].score + '% finished' : ''}"><i style="height:${S.log[i] ? S.log[i].score : 0}%"></i></li>`).join('');
-  $('basics').textContent = 'Basics';
+  tops();
   run++; if (S.phase === 'mix') { $('word').innerHTML = ''; $('blend').style.cssText = 'height:0'; drawShelf(); drawGlass(); }
   else if (end) { drawGlass(); drawEnd(); } else { drawNotes(); drawGlass(); drain(animate); }
   persist();
@@ -383,6 +426,7 @@ function openBar() {
   if (tab) { S = { ...tab, bar: hold }; draw(); } else { S = { ids: [], i: 0, log: [], bar: hold }; setup(); }
 }
 $('swap').onclick = goHome;
+$('saved').onclick = () => menu === 'saved' ? draw() : drawSaved();
 $('basics').onclick = () => menu === 'basics' ? draw() : drawBasics();
 const ro = new ResizeObserver(() => { if (!S) return; if (home) return letter(); if (menu && $('app').classList.contains('solo-page')) return; if (S.phase === 'mix') drawGlass(); else if (S.phase === 'taste') drain(); else drawEnd(); }); 
 const boot = data => {
