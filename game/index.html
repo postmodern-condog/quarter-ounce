@@ -369,7 +369,7 @@ function draw(animate) {
   menu = false;
   const r = round(), end = S.phase === 'end';
   $('app').classList.toggle('done', S.phase !== 'mix');
-  $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : howOf(r); $('how').hidden = S.phase === 'taste';
+  $('ask').textContent = end ? 'Closing time.' : r.t; $('how').textContent = end ? 'Each bar is how much of that drink got finished.' : howOf(r); $('how').hidden = S.phase === 'taste' || !$('how').textContent;
   $('night').innerHTML = S.bar ? '' : S.ids.map((_, i) => `<li class="${i === S.i && !end ? 'now' : ''}" aria-label="Drink ${i + 1}${S.log[i] ? ', ' + S.log[i].score + '% finished' : ''}"><i style="height:${S.log[i] ? S.log[i].score : 0}%"></i></li>`).join('');
   $('swap').textContent = S.bar ? 'Back to orders' : 'Menu'; $('basics').textContent = 'Basics';
   run++; if (S.phase === 'mix') { $('word').innerHTML = ''; $('blend').style.cssText = 'height:0'; drawShelf(); drawGlass(); }
