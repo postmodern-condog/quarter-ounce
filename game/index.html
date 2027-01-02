@@ -271,16 +271,16 @@ function serve() {
 }
 const strata = (d, px = 76) => d.slice().reverse().map(([id, q]) => `<div style="height:${I[id].u ? 20 : q * px}px;background:${I[id].c};color:${inkOn(I[id].c)}">${amt(id, q).replace(' oz', '')} ${I[id].n.toLowerCase().replace(/campari|aperol|chartreuse|bénédictine|heering/, w => w[0].toUpperCase() + w.slice(1))}</div>`).join('');
 function drawNotes() {
-  const r = round(), j = judge(S.d, r.need), m = j.m, c = closest(S.d) || (r.k === 'fix' && CLASSICS.find(x => x.name === r.n));
+  const r = round(), j = judge(S.d, r.need), m = j.m, o = S.bar && origin(S.d), c = o ? o.c : closest(S.d) || (r.k === 'fix' && CLASSICS.find(x => x.name === r.n));
   const cap = s => s[0].toUpperCase() + s.slice(1), notes = [...j.clashes, ...j.notes.filter(p => p[0] > 0 && p[0] !== 2), ...j.notes.filter(p => p[0] === 2)].slice(0, 3);
   const last = !S.bar && S.i === S.ids.length - 1, good = j.score >= 88;
   const axis = (a, b, v) => `<div class="axis"><span>${a}</span><div><em></em><i style="left:${v * 100}%"></i></div><span>${b}</span></div>`;
   $('bar').innerHTML = `<div class="scrolls"><div><h3>${why(j)}</h3><p class="cap">They finished ${j.score}% of it.</p></div>
-  ${S.bar ? drawNew(j, c) : ''}
+  ${S.bar ? drawNew(j, o) : ''}
   <div>${axis(m.sour ? 'Sour' : 'Dry', 'Sweet', pos(m.sw, m.swLo, m.swHi))}${axis('Weak', 'Strong', pos(m.abv, m.stLo, m.stHi))}<p class="cap">The pale block is where good ${m.sour ? 'sours' : 'stirred drinks'} sit. Yours is about ${Math.round(m.abv)}% alcohol after ${m.sour ? 'shaking' : 'stirring'} with ice.</p></div>
   <p id="fix" hidden></p>
   ${notes.length ? `<ul class="pairs">${notes.map(p => `<li><s style="--a:${I[p[2]].c};--b:${I[p[3]].c}"></s><p><b>${cap(I[p[2]].f)} and ${I[p[3]].f}</b>${p[1]}</p></li>`).join('')}</ul>` : ''}
-  ${c ? `<div><div class="cmp"><div><p>Yours</p>${strata(S.d)}</div><div><p>${c.name}</p>${strata(c.p)}</div></div><p style="margin-top:10px">${c.rule}</p></div>` : ''}
+  ${c ? `<div><div class="cmp"><div><p>Yours</p>${strata(S.d)}</div><div><p>${c.name}</p>${strata(c.p)}</div></div>${c.rule ? `<p style="margin-top:10px">${c.rule}</p>` : ''}</div>` : ''}
   ${S.bar ? `<p class="recipe">${recipe(S.d)}</p>` : ''}</div>
   <div class="acts"><button class="go" id="next">${S.bar ? 'New drink' : last ? 'See the night' : 'Next drink'}</button><button id="adjust">Adjust it</button>${good ? '' : '<button id="hint">Show a fix</button>'}${S.bar ? '<button id="copy">Copy recipe</button>' : ''}</div>`;
   $('adjust').onclick = () => { S.phase = 'mix'; draw(); };
@@ -305,17 +305,17 @@ let kept = []; try { kept = JSON.parse(sessionStorage.getItem('quarter-ounce-sav
 const storeKept = () => { try { sessionStorage.setItem('quarter-ounce-saved', JSON.stringify(kept)); } catch {} };
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), key = d => copy(d).sort().join();
 const plainName = d => { const t = d.filter(([id]) => !I[id].u && id !== 'simple' && id !== 'agave').sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => I[id].f.replace(/ (juice|liqueur|syrup)$/, '')).join(', '); return t[0].toUpperCase() + t.slice(1); };
-function drawNew(j, shown) {
+function drawNew(j, o) {
   if (!balanced(j)) return '';
-  const o = origin(S.d), mine = kept.find(k => key(k.d) === key(S.d));
+  const mine = kept.find(k => key(k.d) === key(S.d));
   if (mine) return `<div class="new"><h3>Saved</h3><p>${esc(mine.n)} is under Saved, at the top, until you close this tab.</p></div>`;
-  if (o.like) return shown && shown.name.split(',')[0] === o.like ? '' : `<p>This is close to a known cocktail, the ${o.like}.</p>`;
+  if (o.like) return '';
   return `<div class="new"><h3>${o.riff ? `A riff on the ${o.riff}` : 'A new drink'}</h3><p>${o.riff ? `It's different enough from the ${DRINKS.length} cocktails this game knows to be its own drink.` : `It isn't close to any of the ${DRINKS.length} cocktails this game knows.`}</p>
   <form id="keep"><input id="name" aria-label="Name" placeholder="${plainName(S.d)}" value="${esc(S.name || '')}" maxlength="60" autocomplete="off" enterkeyhint="done"><button>Save</button></form></div>`;
 }
 function keep(e) {
   e.preventDefault(); const k = { n: $('name').value.trim() || plainName(S.d), d: copy(S.d) };
-  kept.push(k); storeKept(); tops(); document.querySelector('.new').outerHTML = drawNew(judge(S.d)); say('Saved ' + k.n);
+  kept.push(k); storeKept(); tops(); document.querySelector('.new').outerHTML = drawNew(judge(S.d), origin(S.d)); say('Saved ' + k.n);
 }
 function tops() {
   $('basics').textContent = menu === 'basics' ? 'Close' : 'Basics';

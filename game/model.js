@@ -661,14 +661,14 @@ function alike(d, c) {
   let lo = 0, hi = 0; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { lo += Math.min(a[k] || 0, b[k] || 0); hi += Math.max(a[k] || 0, b[k] || 0); }
   return poured(a) === poured(b) ? Math.max(lo / hi, .8) : lo / hi;
 }
-// like: the known drink it nearly is. riff: the known drink it grew out of. Neither: it stands alone.
+// c is the closest known drink, and the one shown beside yours. like: the known drink it nearly is. riff: the known drink it grew out of. Neither: it stands alone.
 // A riff is judged on what goes with the spirit, so swapping only the spirit counts, and sharing only the spirit does not.
 function origin(d) {
-  const rest = d => d.filter(e => !isSpirit(e[0])), top = f => DRINKS.map(c => ({ n: c.name.split(',')[0], ...f(c.p) })).reduce((a, b) => b.s > a.s ? b : a);
+  const rest = d => d.filter(e => !isSpirit(e[0])), top = f => DRINKS.map(c => ({ c, n: c.name.split(',')[0], ...f(c.p) })).reduce((a, b) => b.s > a.s + 1e-9 ? b : a);
   const near = top(p => ({ s: alike(d, p) }));
-  if (near.s >= .799) return { like: near.n };
-  const kin = top(p => { const r = alike(rest(d), rest(p)); return { r, s: r + .3 * alike(d, p) }; });
-  return kin.r >= .35 ? { riff: kin.n } : {};
+  if (near.s >= .799) return { like: near.n, c: near.c };
+  const kin = top(p => { const r = alike(rest(d), rest(p)); return r >= .35 ? { s: r + alike(d, p) } : { s: 0 }; });
+  return kin.s ? { riff: kin.n, c: kin.c } : {};
 }
 // Both markers in the pale blocks, and nothing else badly off.
 const balanced = j => !j.m.x && !j.m.y && ['', 'polite', 'clash'].includes(j.fault);
