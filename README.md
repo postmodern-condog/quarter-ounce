@@ -16,13 +16,11 @@ A night is six drinks:
 
 Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
 
-**Basics** is a quick reference: how to tell what kind of drink you are making, the starting ratio for each kind, and a few facts worth remembering.
+The game opens on a home screen with three ways in. **Home**, or your browser's back button, returns you there from anywhere, and your drinks wait for you.
 
-The **Menu** has three choices:
-
+- **Play** starts a night. Once you are under way it becomes **Keep going**, and you can restart the night or deal a new one.
 - **Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it.
-- **Restart this night** gives you the same six drinks from the top.
-- **New night** gives you six different ones.
+- **Basics** is a quick reference: how to tell what kind of drink you are making, the starting ratio for each kind, and a few facts worth remembering. You can also open it while you are making a drink.
 
 ## Run it
 
