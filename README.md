@@ -18,7 +18,7 @@ Two of the six are sours. The other four are a mix of old fashioneds, Manhattans
 
 Tap a bottle to pour ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
 
-The game opens on a home screen with three ways in. **Home**, or your browser's back button, returns you there from anywhere, and your drinks wait for you.
+The game opens on a home screen with three ways in. Tap **Quarter ounce** at the top, or use your browser's back button, to return there from anywhere, and your drinks wait for you.
 
 - **Play** starts a night. Once you are under way it becomes **Keep going**, and you can restart the night or deal a new one.
 - **Open bar** puts out all 39 ingredients so you can try an idea before spending real liquor on it. If a drink lands in both pale blocks and isn't close to a cocktail the game knows, you can name it and save it. **Saved** lists your drinks and copies them all at once. They last until you close the tab.

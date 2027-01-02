@@ -25,7 +25,7 @@ h1{font:800 16px/1 Anybody,system-ui,sans-serif}
 #night li{width:14px;height:22px;position:relative;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
 #night li i{position:absolute;inset:auto 0 0;background:var(--ink)}
 #night li.now{box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 -1px var(--air),0 7px 0 -1px var(--ink);overflow:visible}
-#swap,#basics,#saved{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#title,#basics,#saved{min-height:44px;text-decoration:underline;text-underline-offset:4px}#basics,#saved{font-weight:700}
 #order{padding-top:6px;padding-bottom:14px}
 h2{font:900 clamp(27px,5.6vw,46px)/1.05 Anybody,system-ui,sans-serif;text-wrap:balance}
 #how{margin-top:6px;max-width:62ch}
@@ -124,7 +124,7 @@ header,#order{padding-inline:28px}#intro{padding:20px 28px 26px}.door span{left:
 <body>
 <main id="home" hidden></main>
 <main id="app">
-<header><h1>Quarter ounce</h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="saved" hidden></button><button id="basics">Basics</button><button id="swap">Home</button></header>
+<header><h1><button id="title" aria-label="Quarter ounce, go home">Quarter ounce</button></h1><ol id="night" aria-label="Tonight's drinks"></ol><button id="saved" hidden></button><button id="basics">Basics</button></header>
 <section id="order"><h2 id="ask"></h2><p id="how"></p></section>
 <section id="glass" aria-label="The glass"><div id="ticks" aria-hidden="true"></div><div id="ghost" aria-hidden="true"></div><div id="stack"></div><div id="blend"></div><div id="word" aria-hidden="true"></div></section>
 <section id="bar" aria-label="The bar"></section>
@@ -425,7 +425,7 @@ function openBar() {
   const hold = copy({ ...S, tab: undefined }), tab = S.tab;
   if (tab) { S = { ...tab, bar: hold }; draw(); } else { S = { ids: [], i: 0, log: [], bar: hold }; setup(); }
 }
-$('swap').onclick = goHome;
+$('title').onclick = goHome;
 $('saved').onclick = () => menu === 'saved' ? draw() : drawSaved();
 $('basics').onclick = () => menu === 'basics' ? draw() : drawBasics();
 const ro = new ResizeObserver(() => { if (!S) return; if (home) return letter(); if (menu && $('app').classList.contains('solo-page')) return; if (S.phase === 'mix') drawGlass(); else if (S.phase === 'taste') drain(); else drawEnd(); }); 
