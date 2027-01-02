@@ -14,6 +14,8 @@ A night is six drinks:
 2. **Finish two.** Part of the drink is in the glass. You can add more of it but not take it out. Choose what goes with it, and how much.
 3. **Make two.** You get an order and an empty glass.
 
+Two of the six are sours. The other four are a mix of old fashioneds, Manhattans or martinis, and Negronis, with at least one of each.
+
 Hold a bottle to pour, or tap it for ¼ oz. Tap a layer to take some out. Then taste: the guest drinks as much as the drink deserves, and you see why, which flavors get along, and how yours compares with the closest classic.
 
 **Basics** is a quick reference: how to tell what kind of drink you are making, the starting ratio for each kind, and a few facts worth remembering.

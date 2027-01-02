@@ -1,5 +1,5 @@
-const fs=require("fs");const G=new Function(fs.readFileSync("model.js","utf8")+";return {I,PAIRS,CLASSICS,ROUNDS,BASICS,judge,amt,bestFix}")();
-const {I,PAIRS,CLASSICS,ROUNDS,BASICS,judge,amt,bestFix}=G;
+const fs=require("fs");const G=new Function(fs.readFileSync("model.js","utf8")+";return {I,PAIRS,CLASSICS,ROUNDS,BASICS,judge,amt,bestFix,dealNight}")();
+const {I,PAIRS,CLASSICS,ROUNDS,BASICS,judge,amt,bestFix,dealNight}=G;
 for(const k in PAIRS)for(const x of k.split('+'))if(!I[x])console.log('BAD ID',k);
 if(process.argv[2])console.log=((l)=>(...a)=>globalThis.go&&l(...a))(console.log);
 const show=(d)=>d.map(([i,q])=>amt(i,q)+' '+I[i].f).join(', ');
@@ -7,7 +7,13 @@ console.log('--classics');for(const c of CLASSICS){const r=judge(c.p);console.lo
 console.log('--grapefruit alone');for(const [n,p,lo,hi] of [['Brown Derby',[['bourbon',2],['grapefruit',1],['honey',.5]],88,100],['Brown Derby, small',[['bourbon',1.5],['grapefruit',1],['honey',.5]],88,100],['Tequila, 1¾ grapefruit',[['tequila',2],['grapefruit',1.75],['agave',.25]],88,100],['No sugar',[['tequila',2],['grapefruit',1]],0,60],['Too much sugar',[['tequila',2],['grapefruit',.75],['agave',.75]],0,60],['Barely any',[['tequila',2],['grapefruit',.5],['agave',.25]],0,75]]){const s=judge(p);console.log(s.score>=lo&&s.score<=hi?'ok ':'BAD',s.score,s.fault||'ok',n)}
 console.log('--vermouth is not a sour');for(const [n,p,sour] of [['Mezcal, 2 sweet vermouth',[['mezcal',1.5],['campari',.75],['sweetverm',2]],false],['Gin, 2 dry vermouth',[['gin',2],['dryverm',2]],false],['Vermouth and a little lemon',[['gin',2],['sweetverm',1],['lemon',.25]],true],['Daiquiri',[['rum',2],['lime',.75],['simple',.75]],true]]){const j=judge(p,{sour:false});console.log(j.m.sour===sour&&(j.fault==='miss')===sour?'ok ':'BAD',j.score,j.fault||'ok',n)}
 console.log('--basics');for(const f of BASICS.frames.filter(f=>f.of)){const c=CLASSICS.find(c=>c.name===f.of),s=c?judge(c.p).score:0;console.log(s>=88?'ok ':'BAD',s,f.n)}
-console.log('--fix start');for(const r of ROUNDS.filter(r=>r.k=='fix')){const j=judge(r.p,r.need);const f=bestFix(r.p,r.s,{},r.need);console.log(r.n,j.score,j.fault,f&&`${f.id} ${f.dq} -> ${f.s}`)}
+console.log('--fix start');for(const r of ROUNDS.filter(r=>r.k=='fix')){const j=judge(r.p,r.need);const f=bestFix(r.p,r.s,{},r.need);if(j.score>=75||!f||f.s<80)console.log('BAD','nothing to fix, or no way to fix it',r.id);console.log(r.n,j.score,j.fault,f&&`${f.id} ${f.dq} -> ${f.s}`)}
+console.log('--nights');
+for(const r of ROUNDS)if((r.k==='fix'?r.need.sour:r.need&&r.need.sour===true||!!r.p&&judge(r.p).m.sour)&&r.g!=='sour')console.log('BAD','a sour tagged',r.g,r.id);
+{let seen=[],last=[],bad=0;const use={};for(let n=0;n<2000;n++){const ids=dealNight(seen,last),g=ids.map(id=>ROUNDS.find(r=>r.id===id).g);
+if(new Set(ids).size!==6||g.filter(x=>x==='sour').length!==2||new Set(g).size!==4||g.some((x,i)=>x===g[i+1])||ids.some(id=>last.includes(id)))bad++;
+for(const id of ids){use[id]=(use[id]||0)+1;seen=[...seen.filter(x=>x!==id),id]}last=ids}
+console.log(bad?'BAD':'ok ',bad,'of 2000 nights break the mix');const no=ROUNDS.filter(r=>!use[r.id]).map(r=>r.id);if(no.length)console.log('BAD','never dealt',no.join())}
 const only=process.argv[2];if(!only)process.exit();globalThis.go=1;
 const A=[.25,.5,.75,1,1.5,2];
 for(const r of ROUNDS.filter(r=>r.k!='fix'&&only.split(',').includes(r.id))){let out=[];const base=r.p||[];
